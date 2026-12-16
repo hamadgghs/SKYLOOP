@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07111b">
+<title>SKYLOOP — Flight Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07111b;--panel:rgba(9,20,31,.86);--line:rgba(194,221,239,.18);--mut:#9fb3c4;--white:#edf5fb;--gold:#e8b86b;--cyan:#70d9e8;--green:#9ad7a2;--red:#ff826e;--ui:'Tajawal',sans-serif;--num:'Chakra Petch',monospace}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:var(--ui);touch-action:manipulation}button,input{font:inherit}button{color:inherit;cursor:pointer}#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0}#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 52% 45%,transparent 30%,rgba(3,9,15,.56) 100%),linear-gradient(90deg,rgba(3,9,15,.25),transparent 55%)}.screen{position:fixed;inset:0;z-index:3;display:none}.screen.active{display:flex}.eyebrow{font:600 11px var(--num);letter-spacing:.24em;color:var(--cyan);direction:ltr;text-transform:uppercase}.brand{font:700 clamp(42px,8vw,82px)/.9 var(--num);letter-spacing:.12em;direction:ltr;color:#f1f6f8;text-shadow:0 5px 32px #6dd9e455}.brand span{color:var(--gold)}.thin{color:var(--mut);font-size:14px;line-height:1.8}.kicker{font:600 11px var(--num);letter-spacing:.18em;color:var(--gold);direction:ltr}.panel{background:linear-gradient(145deg,rgba(13,28,42,.92),rgba(6,15,24,.88));border:1px solid var(--line);box-shadow:0 22px 70px #0007;backdrop-filter:blur(18px)}.btn{border:1px solid var(--line);background:rgba(255,255,255,.045);padding:12px 18px;border-radius:5px;font-weight:700;transition:.2s}.btn:hover{border-color:#8acbd7;background:rgba(112,217,232,.1)}.btn.primary{background:var(--gold);color:#101820;border-color:var(--gold)}.btn.primary:hover{background:#f4cc8b}.btn.small{padding:8px 12px;font-size:13px}.btn:disabled{opacity:.4;cursor:not-allowed}.input{width:100%;border:1px solid var(--line);border-radius:4px;background:#07131e;color:white;padding:13px;outline:none;direction:ltr}.input:focus{border-color:var(--cyan)}
+/* boot */#boot{align-items:center;justify-content:center;text-align:center;background:#06111b;overflow:hidden}#boot:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#06111bd9,#06111b66),url('https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=2200&q=85') center/cover;opacity:.68;filter:saturate(.65)}.boot-inner{position:relative;width:min(620px,88vw);display:grid;justify-items:center;gap:17px}.boot-logo{font:700 clamp(45px,10vw,90px) var(--num);letter-spacing:.16em;direction:ltr}.boot-logo span{color:var(--gold)}.boot-aircraft{width:min(520px,82vw);height:auto;filter:drop-shadow(0 18px 28px #0009);animation:drift 5s ease-in-out infinite}.boot-sub{font:600 11px var(--num);letter-spacing:.25em;color:#c4d6e1;direction:ltr}.progress{width:min(420px,80vw);height:3px;background:#ffffff25;margin-top:8px}.progress i{display:block;height:100%;width:0;background:var(--gold);box-shadow:0 0 18px var(--gold);transition:width .15s linear}.boot-foot{font:11px var(--num);letter-spacing:.15em;color:#9fb3c4;direction:ltr}@keyframes drift{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+/* auth */#auth{align-items:center;justify-content:center;padding:20px;background:linear-gradient(120deg,#06111bc9,#06111b55)}.auth-card{width:min(460px,94vw);padding:30px;display:grid;gap:17px}.auth-card h2{margin:0;font-size:26px}.auth-card .brand{font-size:40px}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.auth-grid .guest{grid-column:1/-1;background:transparent;border-style:dashed;color:var(--mut)}.auth-form{display:none;gap:10px}.auth-form.show{display:grid}.auth-choice{display:grid;gap:10px}.auth-choice .btn{min-height:54px;text-align:right}.auth-note{font-size:11px;color:var(--mut);line-height:1.7}
+/* main menu */#main{align-items:stretch;justify-content:space-between;padding:clamp(18px,3vw,42px);gap:18px}#main:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,19,.94) 0%,rgba(4,12,19,.72) 38%,rgba(4,12,19,.08) 100%);pointer-events:none}.main-left{position:relative;width:min(560px,52vw);display:flex;flex-direction:column;justify-content:space-between;gap:25px}.main-head{display:grid;gap:14px}.main-head .brand{font-size:clamp(48px,8vw,90px)}.pilot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:14px;color:#dbe7ee}.avatar{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font:700 18px var(--num)}.main-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav-card{min-height:83px;text-align:right;padding:14px 16px;border:1px solid var(--line);background:linear-gradient(110deg,#0b1b29dd,#0b1b2988);display:flex;flex-direction:column;justify-content:space-between;transition:.2s}.nav-card:hover,.nav-card.selected{border-color:var(--gold);transform:translateX(-3px);background:#132638e8}.nav-card strong{font-size:17px}.nav-card small{font:10px var(--num);color:var(--mut);letter-spacing:.12em;direction:ltr;text-align:right}.main-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:12px}.main-bottom button{background:none;border:0;color:var(--mut);text-decoration:underline}.side-info{position:relative;align-self:flex-end;width:min(340px,33vw);padding:18px;border-right:2px solid var(--gold);background:linear-gradient(90deg,transparent,#07131b88);margin-bottom:7vh}.side-info h3{font-size:23px;margin:5px 0}.side-info p{color:#c4d2dc;line-height:1.7;font-size:13px}.statline{display:flex;justify-content:space-between;border-top:1px solid #ffffff1a;padding:8px 0;font:12px var(--num);direction:ltr}.statline span:last-child{color:var(--gold)}
+/* sub views */.subscreen{align-items:stretch;padding:22px;gap:16px;overflow:auto;background:linear-gradient(90deg,#06111bf2,#06111b9c 75%,#06111b66)}.subhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.subhead h2{font-size:clamp(23px,4vw,38px);margin:0}.subbody{width:min(1050px,100%);margin:auto;display:grid;gap:18px}.subgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tile{padding:17px;border:1px solid var(--line);background:#0b1b29d9;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;text-align:right}.tile:hover,.tile.active{border-color:var(--gold)}.tile h3{margin:0;font-size:20px}.tile p{margin:4px 0;color:var(--mut);font-size:12px;line-height:1.6}.tile .tag{font:10px var(--num);letter-spacing:.13em;color:var(--cyan);direction:ltr}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{padding:18px;border:1px solid var(--line);background:#091925d9}.box h3{margin:0 0 12px}.row{display:flex;gap:8px;flex-wrap:wrap}.seg{padding:8px 12px;border:1px solid var(--line);background:#0b1b29;color:#d9e6ef}.seg.active{border-color:var(--gold);color:var(--gold)}.range{width:100%;accent-color:var(--gold)}.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.spec div{background:#ffffff08;padding:10px}.spec b{display:block;font:18px var(--num);direction:ltr}.spec small{color:var(--mut)}.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.part{border:1px solid var(--line);background:#0a1a27;padding:12px;text-align:right}.part.active{border-color:var(--cyan);background:#70d9e811}.part b{display:block}.part small{color:var(--mut)}.notice{padding:12px;border-right:2px solid var(--gold);background:#e8b86b12;color:#d9c49f;font-size:12px;line-height:1.7}
+/* flight */#flight{pointer-events:none}#flight .hudtop{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;direction:ltr}.readout{padding:9px 13px;background:#06111b9c;border:1px solid #ffffff1b;min-width:94px}.readout b{display:block;font:22px var(--num);direction:ltr}.readout small{font:9px var(--num);letter-spacing:.13em;color:#9fb3c4}.readout.center{text-align:center}.hud-bottom{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;direction:ltr}.fuel{width:min(190px,30vw);height:5px;background:#ffffff33;margin-top:5px}.fuel i{display:block;height:100%;background:var(--gold);width:100%}.flight-buttons{display:flex;gap:7px;pointer-events:auto}.flight-buttons button{background:#06111bbd;border:1px solid #ffffff2a;padding:9px 12px}.controls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:9px;pointer-events:auto;direction:ltr}.control{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff66;background:#07172399;color:white;font:20px var(--num);touch-action:none}.control:active{background:#e8b86b66}.control.wide{width:80px;border-radius:8px;font:11px var(--num)}#missionToast{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#071723dd;border:1px solid var(--gold);padding:10px 18px;display:none;white-space:nowrap}
+#pause{align-items:center;justify-content:center;background:#04101ac9;pointer-events:auto}#pause .panel{width:min(390px,90vw);padding:24px;display:grid;gap:10px;text-align:center}#pause h2{margin:0;font-size:30px}
+@media(max-width:760px){.main-left{width:min(600px,100%)}.side-info{display:none}#main{padding:18px}.main-nav{grid-template-columns:1fr 1fr}.subscreen{padding:14px}.subgrid{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.parts{grid-template-columns:1fr 1fr}.spec{grid-template-columns:repeat(3,1fr)}.readout{min-width:70px;padding:7px 9px}.readout b{font-size:17px}.readout small{font-size:8px}.control{width:50px;height:50px}.controls{bottom:76px}.hud-bottom{bottom:8px}}
+@media(max-width:560px){.auth-card{padding:20px}.main-nav{grid-template-columns:1fr 1fr}.nav-card{min-height:74px;padding:11px}.nav-card strong{font-size:15px}.subgrid{grid-template-columns:1fr 1fr}.subhead{align-items:flex-start}.subhead h2{font-size:22px}.hudtop{gap:4px}.readout{min-width:58px}.flight-buttons button{padding:7px}.controls{gap:5px}.control{width:43px;height:43px}.control.wide{width:62px}}
+@media(orientation:portrait) and (max-width:900px){#rotate{display:flex!important}}
+#rotate{display:none;position:fixed;inset:0;z-index:99;background:#06111b;align-items:center;justify-content:center;text-align:center;padding:35px;flex-direction:column;gap:12px}#rotate b{font:28px var(--num);direction:ltr;color:var(--gold)}
+
+/* SKYLOOP upgrade pass */
+#main{overflow-y:auto;overflow-x:hidden;align-items:flex-start}#main .main-left{min-height:min(100%,720px);justify-content:flex-start;gap:22px;padding-block:4px}#main .main-nav{margin-block:auto}.main-bottom{flex-wrap:wrap}.side-info{align-self:center;margin:0;position:sticky;top:24px}
+.nav-card{border-radius:10px;min-height:76px;box-shadow:inset 0 1px #ffffff12,0 8px 22px #0003}.nav-card:active{transform:scale(.98)}
+.subscreen{overflow-y:auto;overscroll-behavior:contain}.subbody{padding-bottom:24px}.box,.tile,.panel{border-radius:12px}
+#hangar .cols{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr)}#hangar .previewbox{min-height:245px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#29475a,#081521 72%);border:1px solid var(--line);border-radius:12px}#hangarPreview{width:100%;height:100%;min-height:245px;display:block}.preview-label{position:absolute;top:12px;left:14px;direction:ltr;font:11px var(--num);letter-spacing:.15em;color:var(--cyan)}
+.control{border:1px solid #a9d8e5a8;background:linear-gradient(145deg,#31566bdc,#071a2beF);box-shadow:inset 0 1px #ffffff45,0 7px 18px #0008;color:#eafaff;font-size:22px;font-weight:800;backdrop-filter:blur(10px);touch-action:none;user-select:none}.control:active,.control.pressed{background:linear-gradient(145deg,#e8b86b,#a96c2c);color:#111;transform:translateY(2px);box-shadow:0 2px 8px #0008}.control.wide{border-radius:12px;width:78px;font-size:10px;letter-spacing:.04em}.controls{gap:8px;bottom:86px}.flight-buttons button{border-radius:8px;font-weight:700;min-height:38px}.hud-bottom{align-items:end}.hudtop .readout{border-radius:8px;backdrop-filter:blur(8px)}
+#crash{align-items:center;justify-content:center;background:#120b0bdc;pointer-events:auto;z-index:10}#crash .panel{width:min(420px,90vw);padding:26px;display:grid;gap:12px;text-align:center;border-color:#ff715d88}#crash h2{font-size:34px;margin:0;color:#ff826e}#crash p{margin:0;color:#c4d2dc;line-height:1.8}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.shop-item{padding:15px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#122b3b,#081521);display:grid;gap:8px}.shop-item h3{margin:0}.shop-item p{margin:0;color:var(--mut);font-size:12px;line-height:1.6}.shop-item button{width:100%}.wallet{font:700 17px var(--num);color:var(--gold);direction:ltr}.profile-strip{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.profile-chip{border:1px solid var(--line);background:#071723aa;border-radius:8px;padding:9px 12px;font-size:12px}.profile-chip b{color:var(--gold);font-family:var(--num);direction:ltr}.edit-controls .control{outline:2px dashed var(--gold);touch-action:none}.edit-hint{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#06111beF;border:1px solid var(--gold);padding:8px 12px;border-radius:8px;z-index:4;pointer-events:none;white-space:nowrap;font-size:12px}
+#roomPanel{display:grid;gap:12px}#roomPanel input,#roomPanel select{max-width:100%}.room-actions{display:flex;gap:10px;flex-wrap:wrap}.room-code{font:700 28px var(--num);letter-spacing:.16em;color:var(--gold);direction:ltr}
+@media(max-width:850px){#main{padding:14px;gap:12px}#main .main-left{width:100%;min-height:unset}.side-info{display:none}.main-head .brand{font-size:clamp(42px,9vw,68px)}.main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-card{min-height:66px}.main-bottom{font-size:10px}#hangar .cols{grid-template-columns:1fr}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:520px) and (orientation:landscape){#main{padding:10px 16px}#main .main-left{gap:10px}.main-head{gap:6px}.main-head .thin{max-width:500px;font-size:12px}.pilot{padding-top:7px}.nav-card{min-height:55px;padding:8px 11px}.nav-card strong{font-size:14px}.main-nav{gap:6px}.main-bottom{padding-top:4px}.subscreen{padding:10px 16px}.subbody{gap:10px}.subhead h2{font-size:22px}.controls{bottom:74px}.control{width:48px;height:48px}.control.wide{width:70px}.hudtop{top:6px}.hud-bottom{bottom:5px}.readout{padding:5px 8px}.readout b{font-size:16px}}
+@media(max-width:560px){.shop-grid{grid-template-columns:1fr 1fr}.controls{left:50%;gap:5px}.control{width:46px;height:46px}.control.wide{width:62px;font-size:9px}.flight-buttons{gap:4px}.flight-buttons button{padding:6px 8px;font-size:10px}}
+
+
+
+/* Clean Flight HUD, Organized Controls & Radar Map Spot */
+.controls{position:absolute!important;inset:0;left:0!important;bottom:0!important;transform:none!important;pointer-events:none;gap:0;direction:ltr;z-index:5}
+.controls .control{position:absolute;width:54px;height:54px;border-radius:50%;pointer-events:auto;font-size:21px;font-weight:800;border:1px solid rgba(169,216,229,.65);background:linear-gradient(145deg,rgba(49,86,107,.86),rgba(7,26,43,.94));box-shadow:inset 0 1px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.5);color:#eafaff;backdrop-filter:blur(8px);touch-action:none;user-select:none;transition:transform .08s ease,background .12s ease}
+.controls .control:active,.controls .control.pressed{background:linear-gradient(145deg,#e8b86b,#a96c2c);color:#111;transform:scale(.95)}
+
+/* Left stick: Roll (Left/Right) + Pitch (Up/Down) cleanly grouped */
+.controls [data-control=pitchU]{left:66px;bottom:100px}
+.controls [data-control=pitchD]{left:66px;bottom:14px}
+.controls [data-control=rollL]{left:8px;bottom:57px}
+.controls [data-control=rollR]{left:124px;bottom:57px}
+
+/* Right side: Throttle & Brake neatly stacked */
+.controls .control.wide{width:94px;height:48px;border-radius:11px;font-size:10px;letter-spacing:.04em;left:auto;right:12px}
+.controls [data-control=throttle]{bottom:70px}
+.controls [data-control=brake]{bottom:14px}
+
+/* Top-left compact action buttons (CAM, PAUSE, EXIT, GEAR) */
+.hud-bottom{top:62px!important;bottom:auto!important;left:14px!important;right:14px!important;align-items:flex-start!important;z-index:6}
+.flight-buttons{gap:6px}
+.flight-buttons button{border-radius:8px;font-weight:700;padding:7px 11px;min-height:34px;font-size:11px;background:rgba(6,17,27,.82);border:1px solid rgba(255,255,255,.22)}
+
+/* Dedicated Radar Map Spot at bottom-center between left and right controls */
+#radarMap{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:176px;height:122px;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(9,24,38,.94),rgba(4,12,20,.97));border:1px solid rgba(112,217,232,.5);box-shadow:0 10px 28px rgba(0,0,0,.65),inset 0 0 14px rgba(112,217,232,.14);pointer-events:auto;overflow:hidden;direction:ltr;z-index:6}
+#radarCanvas{width:100%;height:100%;display:block}
+.radar-tag{position:absolute;top:5px;left:8px;font:700 9px var(--num);letter-spacing:.12em;color:var(--cyan);pointer-events:none;text-shadow:0 1px 4px #000}
+.radar-btn{position:absolute;top:4px;right:6px;background:rgba(10,25,39,.88);border:1px solid rgba(255,255,255,.24);color:#edf5fb;border-radius:5px;font:700 9px var(--num);padding:1px 6px;line-height:1.35}
+#radarMap.expanded{width:256px;height:180px}
+
+@media(max-width:850px){
+ #main{padding:14px;gap:12px}#main .main-left{width:100%;min-height:unset}.side-info{display:none}
+ .main-head .brand{font-size:clamp(42px,9vw,68px)}.main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-card{min-height:66px}.main-bottom{font-size:10px}
+ #hangar .cols{grid-template-columns:1fr}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #radarMap{width:146px;height:100px;bottom:10px}
+ #radarMap.expanded{width:210px;height:146px}
+ .controls .control{width:48px;height:48px;font-size:19px}
+ .controls [data-control=pitchU]{left:58px;bottom:88px}
+ .controls [data-control=pitchD]{left:58px;bottom:10px}
+ .controls [data-control=rollL]{left:6px;bottom:49px}
+ .controls [data-control=rollR]{left:110px;bottom:49px}
+ .controls .control.wide{width:84px;height:42px;right:8px}
+ .controls [data-control=throttle]{bottom:58px}
+ .controls [data-control=brake]{bottom:10px}
+}
+@media(orientation:landscape){#hangar .cols{grid-template-columns:1fr 1fr!important}#hangar .previewbox{position:relative}}
+@media(orientation:landscape) and (max-height:620px){
+ #main{overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 14px}#main .main-left{width:100%;min-height:0;gap:8px}.main-head{gap:4px}.main-head .thin,.side-info{display:none}.main-head .brand{font-size:34px}.main-head .eyebrow{display:none}.pilot{padding-top:6px}.profile-strip{gap:6px}.profile-chip{padding:5px 8px;font-size:11px}
+ .main-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:0!important}.nav-card{min-height:46px;padding:6px 10px}.nav-card small{display:none}.nav-card strong{font-size:14px}.main-bottom{font-size:10px}
+}
+
+
+/* Interactive Cockpit Readouts & Quick Trim / Help Panel */
+.hudtop .readout{cursor:pointer;pointer-events:auto;position:relative;transition:transform .1s ease,border-color .15s ease,background .15s ease}
+.hudtop .readout:hover{border-color:var(--gold);background:rgba(12,30,48,.94);transform:translateY(-1px)}
+.hudtop .readout:active{transform:scale(.97)}
+.hudtop .readout::after{content:'اضغط للضبط';display:block;font-size:8px;color:var(--gold);opacity:.85;margin-top:2px;font-family:var(--ui)}
+
+.quick-trim-bar{position:absolute;top:106px;right:14px;display:flex;flex-direction:column;gap:5px;pointer-events:auto;z-index:6;direction:rtl}
+.quick-trim-bar button{background:rgba(6,17,27,.84);border:1px solid rgba(169,216,229,.35);color:#eafaff;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;backdrop-filter:blur(8px);transition:.15s}
+.quick-trim-bar button:hover{border-color:var(--gold);color:var(--gold)}
+
+#cockpitGuideModal{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(3,9,15,.78);backdrop-filter:blur(8px);padding:16px;pointer-events:auto}
+#cockpitGuideModal.open{display:flex}
+.cockpit-guide-card{width:min(680px,95vw);max-height:86vh;overflow-y:auto;background:linear-gradient(145deg,rgba(13,28,42,.97),rgba(6,15,24,.96));border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.75);display:grid;gap:14px}
+.cockpit-guide-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.cockpit-guide-head h3{margin:0;font-size:20px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.guide-box{background:rgba(255,255,255,.04);border:1px solid rgba(194,221,239,.14);border-radius:10px;padding:12px;display:grid;gap:6px}
+.guide-box b{color:var(--gold);font-size:14px}
+.guide-box p{margin:0;color:#c7d7e2;font-size:12.5px;line-height:1.65}
+.guide-ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12.5px}
+.guide-ctrl-row:last-child{border-bottom:0}
+.guide-ctrl-row span:first-child{color:var(--cyan);font-family:var(--num);font-weight:700}
+
+
+.speed-dial{width:68px;height:42px;display:block;margin:0 auto 1px}
+.dial-track{fill:none;stroke:rgba(255,255,255,.22);stroke-width:8;stroke-linecap:round}
+.dial-fill{fill:none;stroke:var(--cyan);stroke-width:8;stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:138;transition:stroke-dashoffset .12s linear}
+.dial-needle{stroke:var(--gold);stroke-width:3.5;stroke-linecap:round;transform-origin:58px 62px;transition:transform .12s linear}
+#speedGaugeWrap{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;min-width:76px;padding:2px 4px;text-align:center}
+#speedGaugeWrap:hover{background:transparent!important}
+#speedGaugeWrap::after{display:none!important}
+#speedGaugeWrap b{font-size:14px;line-height:1.05;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+#speedGaugeWrap small{font-size:8px;text-shadow:0 1px 5px rgba(0,0,0,.85)}
+.fuel-bar-box{min-width:168px;padding:10px 13px;display:grid;gap:6px}
+.fuel-bar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 10px var(--num);letter-spacing:.12em;color:var(--cyan)}
+.fuel-bar-head b{font-size:15px;color:var(--white)}
+.fuel-bar-track{width:100%;height:12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);overflow:hidden}
+.fuel-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--green));border-radius:999px;transition:width .15s ease}
+.edit-controls .movable-hud{outline:2px dashed var(--cyan)!important;touch-action:none;z-index:12!important}
+
+</style></head>
+<body>
+<canvas id="scene"></canvas><div id="vignette"></div>
+<div id="rotate"><b>ROTATE DEVICE</b><div>اقلب الهاتف للوضع الأفقي لتجربة SKYLOOP</div></div>
+<section id="boot" class="screen active"><div class="boot-inner"><div class="eyebrow">INDEPENDENT FLIGHT EXPERIENCE · BUILD 01</div><div class="boot-logo">SKY<span>LOOP</span></div>
+<svg class="boot-aircraft" viewBox="0 0 900 260" role="img" aria-label="طائرة نفاثة"><defs><linearGradient id="metal" x1="0" x2="1"><stop stop-color="#eef4f5"/><stop offset=".5" stop-color="#8ea5b1"/><stop offset="1" stop-color="#e7c58a"/></linearGradient></defs><path fill="url(#metal)" d="M430 18 Q450 2 470 18 L501 104 825 165 843 187 512 166 489 222 547 248 546 259 450 238 354 259 353 248 411 222 388 166 57 187 75 165 399 104Z"/><path fill="#0a1a25" opacity=".65" d="M443 35 450 35 460 106 450 137Z"/><path fill="#d5a75f" d="M85 169 387 142 390 155 92 180Z"/></svg>
+<div class="boot-sub">FLIGHT · EXPLORE · COMPETE</div><div class="progress"><i id="bootbar"></i></div><div class="boot-foot" id="bootpct">INITIALIZING WORLD SYSTEMS — 00%</div></div></section>
+<section id="auth" class="screen"><div class="auth-card panel"><div class="eyebrow">PILOT ACCESS / SKYLOOP ID</div><div class="brand">SKY<span>LOOP</span></div><h2 id="authTitle">ابدأ رحلتك</h2><p class="thin" id="authDesc">سجّل دخولك لحفظ تقدمك ومرآبك.</p><div id="authChoice" class="auth-choice"><button class="btn primary" id="loginPick">تسجيل الدخول بالبريد الإلكتروني　↗</button><button class="btn" id="signupPick">إنشاء حساب جديد　＋</button><button class="btn small" id="guestPick">المتابعة كضيف</button></div><div id="authForm" class="auth-form"><input class="input" id="email" type="email" autocomplete="email" placeholder="pilot@email.com"><input class="input" id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)"><button class="btn primary" id="authSubmit">متابعة</button><button class="btn small" id="forgotPassword">نسيت كلمة المرور؟</button><button class="btn small" id="authBack">رجوع</button><div class="auth-note" id="authMsg">حساب تجريبي محلي على هذا الجهاز. لا يوجد خادم مصادقة أو مزامنة سحابية بعد.</div></div><div class="auth-note">حساب الضيف مؤقت؛ التقدم لا يُحفظ بعد إغلاق الجلسة.</div></div></section>
+<section id="main" class="screen"><div class="main-left"><div class="main-head"><div class="eyebrow">FLIGHT OPERATIONS / 01</div><div class="brand">SKY<span>LOOP</span></div><div class="thin">السماء ليست خط نهاية. إنها مساحة مفتوحة لتتعلم، تستكشف، وتختبر حدود طائرتك.</div><div class="pilot"><div class="avatar">✦</div><div><b id="pilotName">GUEST PILOT</b><div class="kicker" id="pilotRank">FLIGHT CADET · 000 XP</div></div><button class="btn small" id="logout" style="margin-right:auto">خروج</button></div></div><div class="profile-strip"><div class="profile-chip">PILOT ID · <b id="pilotId">SL-000000</b></div><div class="profile-chip">LEVEL · <b id="pilotLevel">1</b></div><div class="profile-chip">XP · <b id="pilotXP">0</b></div><div class="profile-chip">CREDITS · <b id="pilotCredits">1200</b></div></div><div class="main-nav">
+<button class="nav-card" data-view="world"><strong>العالم المفتوح</strong><small>FREE FLIGHT / EXPLORE ↗</small></button><button class="nav-card" data-view="race"><strong>سباق جوي</strong><small>AIR RACING / AI RIVALS ↗</small></button><button class="nav-card" data-view="missions"><strong>المهمات والتوصيل</strong><small>FLIGHT CONTRACTS ↗</small></button><button class="nav-card" data-view="hangar"><strong>المرآب وتصميم الطائرة</strong><small>BUILD YOUR AIRCRAFT ↗</small></button><button class="nav-card" data-view="shop"><strong>المتجر والترقيات</strong><small>SHOP / UPGRADES ↗</small></button><button class="nav-card" data-view="online"><strong>اللوبي والأونلاين</strong><small>MULTIPLAYER / NETWORK ↗</small></button><button class="nav-card" data-view="settings"><strong>الإعدادات</strong><small>CONTROLS / GRAPHICS ↗</small></button></div><div class="main-bottom"><span>SKYLOOP FLIGHT SYSTEMS · PROTOTYPE 0.1</span><button id="backTitle">العودة لشاشة البداية</button></div></div><aside class="side-info"><div class="kicker">AIRCRAFT STATUS / 01</div><h3 id="hangarPlane">SL-01 / FALCON</h3><p>طائرة خفيفة متعددة الاستخدامات، مضبوطة لتكون نقطة البداية في رحلتك.</p><div class="statline"><span>ENGINE OUTPUT</span><span id="statPower">82%</span></div><div class="statline"><span>WING AREA</span><span id="statWing">18.0 M²</span></div><div class="statline"><span>FUEL CAPACITY</span><span id="statFuel">120 L</span></div></aside></section>
+<section id="world" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">FREE ROAM / OPEN WORLD</div><h2>اختر نقطة الإقلاع</h2></div><button class="btn small back">← القائمة</button></div><p class="thin">عالم تجريبي واسع مع تضاريس ومدارج ومهابط موزعة حول الخريطة. اختر المطار ثم ابدأ الطيران.</p><div class="subgrid" id="airports"></div><div class="notice">الخريطة الحالية عالم إجرائي تجريبي وليست خريطة جغرافية حقيقية. الهبوط يعتمد على السرعة والارتفاع ومحاذاة المدرج.</div><button class="btn primary launch" data-mode="world">إقلاع من المطار المحدد　↗</button></div></section>
+<section id="race" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">AIR RACING / COMPETITIVE</div><h2>سباق ضد الطيار الآلي</h2></div><button class="btn small back">← القائمة</button></div><div class="subgrid"><button class="tile active" data-track="canyon"><span class="tag">TRACK 01</span><h3>وادي الصقور</h3><p>منعطفات صخرية وبوابات متتابعة.</p></button><button class="tile" data-track="coast"><span class="tag">TRACK 02</span><h3>الساحل الأزرق</h3><p>سرعة عالية فوق الماء والجزر.</p></button><button class="tile" data-track="ridge"><span class="tag">TRACK 03</span><h3>حافة الجبل</h3><p>ارتفاعات حادة ومسارات ضيقة.</p></button></div><div class="cols"><div class="box"><h3>إعدادات السباق</h3><div class="row" id="lapsChoice"><button class="seg active" data-laps="1">لفة واحدة</button><button class="seg" data-laps="3">3 لفات</button><button class="seg" data-laps="5">5 لفات</button></div></div><div class="box"><h3>مستوى المنافس</h3><div class="row" id="botChoice"><button class="seg" data-bot="rookie">مبتدئ</button><button class="seg active" data-bot="ace">متمرس</button><button class="seg" data-bot="elite">نخبة</button></div></div></div><button class="btn primary launch" data-mode="race">ابدأ السباق　↗</button></div></section>
+<section id="missions" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">CONTRACTS / DELIVERY</div><h2>مركز المهمات</h2></div><button class="btn small back">← القائمة</button></div><div class="subgrid"><button class="tile active" data-mission="parcel"><span class="tag">CONTRACT 001</span><h3>شحنة طبية عاجلة</h3><p>انقل شحنة خفيفة إلى مهبط الوادي قبل انتهاء الوقت.</p><b class="kicker">REWARD · 450 XP</b></button><button class="tile" data-mission="island"><span class="tag">CONTRACT 002</span><h3>إمدادات الجزيرة</h3><p>توصيل صندوق إلى مدرج الجزيرة مع الحفاظ على الوقود.</p><b class="kicker">REWARD · 700 XP</b></button><button class="tile" data-mission="survey"><span class="tag">CONTRACT 003</span><h3>مسح جوي</h3><p>حلّق عبر نقاط المسح واجمع بيانات المنطقة.</p><b class="kicker">REWARD · 320 XP</b></button></div><div class="notice">المهمات في هذا الإصدار نماذج لعب أولية: نقاط توجيه، وقت، وهدف وصول. نظام اقتصاد ومكافآت سحابي غير متصل بعد.</div><button class="btn primary launch" data-mode="mission">قبول المهمة والإقلاع　↗</button></div></section>
+<section id="hangar" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">HANGAR / AIRFRAME LAB</div><h2>صمّم طائرتك من الصفر</h2></div><button class="btn small back">← القائمة</button></div><div class="cols"><div class="box"><h3>هيكل الطائرة</h3><div class="parts" id="bodyParts"><button class="part active" data-body="trainer"><b>Trainer</b><small>خفيف / ثابت</small></button><button class="part" data-body="racer"><b>Racer</b><small>انسيابي / سريع</small></button><button class="part" data-body="cargo"><b>Cargo</b><small>حمولة / ثقيل</small></button></div><h3 style="margin-top:18px">الجناح</h3><div class="parts" id="wingParts"><button class="part active" data-wing="standard"><b>Standard</b><small>متوازن</small></button><button class="part" data-wing="swept"><b>Swept</b><small>سرعة أعلى</small></button><button class="part" data-wing="highlift"><b>High Lift</b><small>رفع أعلى</small></button></div><h3 style="margin-top:18px">المحرك</h3><div class="parts" id="engineParts"><button class="part active" data-engine="piston"><b>Piston 320</b><small>اقتصادي</small></button><button class="part" data-engine="turboprop"><b>Turboprop</b><small>قوة متوسطة</small></button><button class="part" data-engine="jet"><b>Jet 90</b><small>قوة عالية</small></button></div><h3 style="margin-top:18px">ثيمات جاهزة</h3><div class="row" id="hangarPresets"><button type="button" class="seg" data-preset="falcon">🦅 صقر الصحراء</button><button type="button" class="seg" data-preset="interceptor">⚡ اعتراض نفاث</button><button type="button" class="seg" data-preset="arctic">❄️ قطبي أزرق</button><button type="button" class="seg" data-preset="emerald">🌿 زمردي</button></div><div class="notice" style="margin-top:14px" id="hangarCompatInfo">توازن الطائرة: ممتاز وجاهز للطيران.</div></div><div class="box"><div class="previewbox"><canvas id="hangarPreview"></canvas><div class="preview-label">LIVE AIRCRAFT PREVIEW / 3D</div><div style="position:absolute;bottom:10px;right:12px;display:flex;gap:6px"><button type="button" class="btn small" id="previewRotateBtn">↻ تدوير</button><button type="button" class="btn small" id="previewResetCamBtn">⌖ توسيط</button></div></div><h3>خصائص التصميم</h3><div class="spec"><div><b id="spWeight">780</b><small>الوزن كغ</small></div><div><b id="spPower">320</b><small>قوة المحرك hp</small></div><div><b id="spWing">16.0</b><small>مساحة الجناح م²</small></div><div><b id="spFuel">120</b><small>سعة الوقود L</small></div><div><b id="spStall">78</b><small>سرعة الانهيار km/h</small></div><div><b id="spRange">620</b><small>مدى تقريبي km</small></div></div><h3 style="margin-top:20px">ضبط الطائرة</h3><label class="thin">امتداد الجناح <span id="wingSpanVal">12m</span> <input class="range" id="wingSpan" type="range" min="8" max="18" value="12"></label><label class="thin">حجم خزان الوقود <span id="tankVal">120L</span> <input class="range" id="tank" type="range" min="60" max="220" step="10" value="120"></label><label class="thin">لون الهيكل <input id="airColor" type="color" value="#d5e1e7" style="width:100%;height:34px;background:none;border:0"></label><div class="row" style="margin-top:10px"><button class="btn primary" id="saveBuild">حفظ التصميم في المرآب</button><button type="button" class="btn" id="hangarTestFly">✈ تجربة الطيران</button><button type="button" class="btn small" id="resetHangarTheme">استعادة الافتراضي</button></div></div></div><div class="notice">التصميم يغيّر الوزن، الرفع، السحب، القدرة، استهلاك الوقود وسرعة الانهيار ضمن نموذج فيزيائي مبسّط. يتم حفظ الثيم والتصميم تلقائياً عند الحفظ.</div></div></section>
+<section id="shop" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">SKYLOOP MARKET / UPGRADES</div><h2>متجر الطيار</h2></div><button class="btn small back">← القائمة</button></div><div class="box"><div class="profile-strip"><b>رصيدك الحالي</b><span class="wallet" id="shopCredits">1200 CR</span><span class="thin">اكسب الرصيد من السباقات والمهام.</span></div></div><div class="shop-grid" id="shopGrid"><article class="shop-item"><span class="tag">ENGINE / 01</span><h3>محرك Turboprop</h3><p>قوة أكبر للإقلاع والتسلق.</p><b class="wallet">650 CR</b><button class="btn primary" data-buy="turboprop">شراء وتركيب</button></article><article class="shop-item"><span class="tag">ENGINE / 02</span><h3>محرك Jet</h3><p>سرعة عالية واستهلاك وقود أكبر.</p><b class="wallet">1100 CR</b><button class="btn" data-buy="jet">شراء وتركيب</button></article><article class="shop-item"><span class="tag">AIRFRAME / 03</span><h3>طائرة Racer</h3><p>هيكل أخف ومقاومة هواء أقل.</p><b class="wallet">900 CR</b><button class="btn" data-buy="racer">شراء وتركيب</button></article><article class="shop-item"><span class="tag">AIRFRAME / 04</span><h3>طائرة Cargo</h3><p>حمولة أكبر وثبات جيد.</p><b class="wallet">800 CR</b><button class="btn" data-buy="cargo">شراء وتركيب</button></article><article class="shop-item"><span class="tag">FUEL / 05</span><h3>خزان موسّع</h3><p>زيادة سعة الوقود إلى 180 لتر.</p><b class="wallet">350 CR</b><button class="btn" data-buy="tank">شراء وتركيب</button></article><article class="shop-item"><span class="tag">WING / 06</span><h3>جناح High Lift</h3><p>رفع أعلى وسرعة انهيار أقل.</p><b class="wallet">420 CR</b><button class="btn" data-buy="highlift">شراء وتركيب</button></article></div><div class="notice">المشتريات تحفظ محليًا على هذا الجهاز في هذه النسخة التجريبية. المتجر لا يستخدم مدفوعات حقيقية.</div></div></section>
+<section id="online" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">NETWORK / MULTIPLAYER LOBBY</div><h2>غرف السباق</h2></div><button class="btn small back">← القائمة</button></div><div class="notice">واجهة الغرف وإعداداتها جاهزة للربط، لكن اللعب مع أشخاص عبر الإنترنت يحتاج خادم WebSocket وقاعدة بيانات ونشر Backend. لا يمكن إنشاء غرفة عامة أو إرسالها للاعبين من ملف HTML وحده.</div><div class="row" id="onlineChoice"><button class="btn primary" id="pickCreate">إنشاء غرفة</button><button class="btn" id="pickJoin">انضمام إلى غرفة</button></div><div class="cols"><div class="box" id="roomPanel"><h3>إنشاء غرفة</h3><label class="thin">عدد اللفات<select class="input" id="roomLaps"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label><label class="thin">مدة السباق<select class="input" id="roomTime"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label class="thin">عدد البوتات<select class="input" id="roomBots"><option>0</option><option selected>2</option><option>4</option><option>6</option></select></label><label class="thin">كلمة مرور الغرفة<input class="input" id="roomPassword" type="password" placeholder="اختياري"></label><button class="btn primary" id="createRoom">إنشاء غرفة تجريبية</button><div id="createdRoom" style="display:none"><div class="kicker">ROOM ID</div><div class="room-code" id="roomCode">----</div><p class="thin" id="roomInfo"></p><button class="btn primary" id="roomStart">START RACE</button></div></div><div class="box" id="joinPanel"><h3>الانضمام إلى غرفة</h3><label class="thin">ابحث باستخدام ID الغرفة<input class="input" id="joinRoomId" placeholder="مثال: 7K2P9A" maxlength="6"></label><button class="btn" id="searchRoom">بحث عن الغرفة</button><div id="joinDetails" style="display:none"><p class="thin">تم العثور على غرفة تجريبية محلية. أدخل كلمة المرور للمتابعة.</p><input class="input" id="joinPassword" type="password" placeholder="كلمة مرور الغرفة"><button class="btn primary" id="joinRoom">انضمام</button></div><p class="thin" id="roomMsg"></p></div></div></div></section>
+<section id="settings" class="screen subscreen"><div class="subbody"><div class="subhead"><div><div class="eyebrow">SYSTEM CONFIGURATION</div><h2>الإعدادات</h2></div><button class="btn small back">← القائمة</button></div><div class="cols"><div class="box"><h3>الرسوم</h3><div class="row" id="quality"><button class="seg" data-quality="low">اقتصادي</button><button class="seg active" data-quality="medium">متوسط</button><button class="seg" data-quality="high">مرتفع</button></div><p class="thin">يتم ضبط دقة العرض وكثافة التفاصيل وفق قدرة الجهاز.</p></div><div class="box"><h3>التحكم</h3><div class="row" id="controlType"><button class="seg active" data-control="touch">لمس</button><button class="seg" data-control="tilt">إمالة الهاتف</button><button class="seg" data-control="keyboard">كيبورد</button></div><div class="row" style="margin-top:10px"><button type="button" class="btn small primary" id="settingsMoveControlsBtn">📐 تعديل مكان الكبسات</button><button type="button" class="btn small" id="resetControlsPosBtn">إعادة الترتيب الافتراضي</button></div><p class="thin">التحكم بالإمالة يحتاج صلاحية مستشعر الحركة على الأجهزة المدعومة.</p></div></div><div class="box"><h3>الصوت</h3><div class="row"><button class="seg active" id="soundToggle">الصوت: تشغيل</button><button class="seg" id="musicToggle">الموسيقى: تشغيل</button><button class="seg" id="resetProgress">مسح بيانات الجهاز</button></div></div><div class="notice">ملاحظة تقنية: تسجيل الدخول في هذا النموذج محلي على الجهاز وليس مصادقة بريد إلكتروني عبر خادم. لا تستخدم كلمة مرور حقيقية أو معاد استخدامها.</div></div></section>
+<section id="flight" class="screen"><div class="hudtop">
+ <div class="readout movable-hud" id="speedGaugeWrap" data-hud="speedGauge" title="اضغط لزيادة السرعة (+35 km/h) — كليك يمين لخفضها (-35 km/h)">
+  <svg class="speed-dial" viewBox="0 0 116 74" aria-hidden="true">
+   <path class="dial-track" d="M 14 62 A 44 44 0 0 1 102 62" />
+   <path class="dial-fill" id="speedArc" d="M 14 62 A 44 44 0 0 1 102 62" />
+   <line class="dial-needle" id="speedNeedle" x1="58" y1="62" x2="24" y2="38" />
+   <circle cx="58" cy="62" r="4.5" fill="#e8b86b" />
+  </svg>
+  <b id="speed">000</b>
+  <small>KM/H</small>
+ </div>
+ <div class="readout movable-hud fuel-bar-box" id="fuelBarWrap" data-hud="fuelBar" title="اضغط لتعبئة الوقود إلى 100%">
+  <div class="fuel-bar-head"><span>FUEL</span><b id="fuel">100%</b></div>
+  <div class="fuel-bar-track"><div class="fuel-bar-fill" id="fuelBarFill" style="width:100%"></div></div>
+ </div>
+</div><div id="missionToast"></div><div class="controls" id="touchControls"><button class="control" data-control="rollL">◀</button><button class="control" data-control="rollR">▶</button><button class="control" data-control="pitchU">▲</button><button class="control" data-control="pitchD">▼</button><button class="control wide" data-control="throttle">THROTTLE +</button><button class="control wide" data-control="brake">BRAKE</button></div><div id="radarMap" class="movable-hud" data-hud="radarMap" title="خريطة العالم والمعالم"><canvas id="radarCanvas" width="372" height="268"></canvas><div class="radar-tag">WORLD MAP · 7 WONDERS</div><button class="radar-btn" id="radarZoom" type="button">⤢</button></div>
+
+<div class="hud-bottom">
+ <div class="flight-buttons">
+  <button id="cam" class="movable-hud" data-hud="camBtn" title="تغيير زاوية الكاميرا">CAM</button>
+  <button id="pauseBtn" class="movable-hud" data-hud="pauseBtn" title="إيقاف مؤقت / خطوة">Ⅱ</button>
+  <button id="exitFlight" class="movable-hud" data-hud="exitBtn" title="خروج من الطيران">EXIT</button>
+ </div>
+ <div class="flight-buttons">
+  <button id="gear" class="movable-hud" data-hud="gearBtn" style="border-color:var(--green);color:var(--green);min-width:54px;font-size:20px" title="رفع / إنزال العجلات">🛞</button>
+ </div>
+</div>
+<div id="cockpitGuideModal" role="dialog" aria-modal="true" aria-label="دليل الكبسات والعدادات">
+ <div class="cockpit-guide-card">
+  <div class="cockpit-guide-head">
+   <div>
+    <div class="eyebrow">COCKPIT & CONTROLS GUIDE</div>
+    <h3>دليل التحكم بالعدادات والكبسات</h3>
+   </div>
+   <button type="button" class="btn small" id="closeGuideBtn">إغلاق ✕</button>
+  </div>
+  <div class="guide-grid">
+   <div class="guide-box">
+    <b>عدادات الطيران (اضغط على أي عداد لتعديله مباشرة)</b>
+    <div class="guide-ctrl-row"><span>IAS · KM/H</span><span>السرعة الجوية — اضغط لزيادة أو خفض السرعة</span></div>
+    
+    
+    <div class="guide-ctrl-row"><span>FUEL</span><span>نسبة الوقود — اضغط لتعبئة الوقود أو ضبطه</span></div>
+   </div>
+   <div class="guide-box">
+    <b>كبسات الطيران والحركة</b>
+    <div class="guide-ctrl-row"><span>▲ / ▼ (W / S)</span><span>رفع أو خفض مقدمة الطائرة (Pitch) للتسلق أو النزول</span></div>
+    <div class="guide-ctrl-row"><span>◀ / ▶ (A / D)</span><span>إمالة الأجنحة والانعطاف (Roll / Turn) أو التوجيه على المدرج</span></div>
+    <div class="guide-ctrl-row"><span>THROTTLE + (Shift)</span><span>زيادة قوة المحرك والتسارع</span></div>
+    <div class="guide-ctrl-row"><span>BRAKE (Ctrl)</span><span>تخفيف قوة المحرك واستخدام الفرامل</span></div>
+    <div class="guide-ctrl-row"><span>🛞</span><span>إنزال أو رفع عجلات الهبوط (يجب إنزالها قبل الهبوط)</span></div>
+    <div class="guide-ctrl-row"><span>CAM / Ⅱ / EXIT</span><span>تغيير زاوية الكاميرا · إيقاف مؤقت · خروج للقائمة</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+</section>
+<section id="pause" class="screen"><div class="panel"><div class="eyebrow">FLIGHT PAUSED</div><h2>توقف مؤقت</h2><button class="btn primary" id="resume">متابعة الطيران</button><button class="btn" id="restartFlight">إعادة الإقلاع</button><button class="btn" id="quitFlight">العودة للقائمة</button></div></section><section id="crash" class="screen"><div class="panel"><div class="eyebrow">FLIGHT TERMINATED</div><h2>تحطّمت الطائرة</h2><p id="crashReason">فقدت السيطرة على الطائرة.</p><button class="btn primary" id="crashRestart">إعادة المحاولة</button><button class="btn" id="crashExit">العودة للقائمة</button></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), screens=[...document.querySelectorAll('.screen')];function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));}
+let renderer,scene,camera,world,aircraft,botAircraft,clock,terrainMat,planeMat,previewRenderer,previewScene,previewCamera,collisionObjects=[];const state={mode:'menu',view:'main',pilot:'GUEST PILOT',guest:true,email:'',track:'canyon',laps:3,bot:'ace',mission:'parcel',airport:'coast',quality:'medium',control:'touch',sound:true,gear:true,flightTime:0,heading:0,pitch:0,roll:0,speed:0,alt:300,fuel:100,throttle:.58,vel:new THREE.Vector3(0,0,-1),pos:new THREE.Vector3(0,300,0),paused:false,landed:false,missionDone:false,xp:0,credits:1200,level:1,pilotId:'SL-'+Math.random().toString(36).slice(2,8).toUpperCase(),vy:0,crashed:false,emptyFuel:false,hasTakenOff:false};
+const build={body:'trainer',wing:'standard',engine:'piston',span:12,tank:120,color:'#d5e1e7'};
+const bodyData={trainer:{weight:780,drag:.034,wing:16,stall:78},racer:{weight:690,drag:.021,wing:13,stall:94},cargo:{weight:1260,drag:.049,wing:23,stall:86}},engineData={piston:{power:320,burn:.11},turboprop:{power:680,burn:.22},jet:{power:1250,burn:.48}},wingData={standard:{lift:1,drag:1},swept:{lift:.86,drag:.82},highlift:{lift:1.28,drag:1.16}};
+function init3D(){renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;scene=new THREE.Scene();scene.background=new THREE.Color(0x78bde8);scene.fog=new THREE.Fog(0xbfe0f2,900,4200);camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,10000);camera.position.set(0,14,36);const hemi=new THREE.HemisphereLight(0xdff1ff,0x6b8f55,1.0);scene.add(hemi);const sun=new THREE.DirectionalLight(0xfff0d6,1.8);sun.position.set(-400,800,-300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);world=new THREE.Group();scene.add(world);buildEnvironment();aircraft=createAircraft();world.add(aircraft);clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(render);}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});}
+const worldLandmarks=[];
+function buildEnvironment(){
+ while(world.children.length){
+  const o=world.children.pop();
+  if(o.geometry)o.geometry.dispose();
+ }
+ worldLandmarks.length=0;
+
+ // 1. Deep Ocean & Sea Bed (covers wide world so flying toward sea/islands looks rich)
+ const seaMat=new THREE.MeshPhysicalMaterial({
+  color:0x0d6ea8,roughness:.18,metalness:.25,clearcoat:.6,transparent:true,opacity:.92
+ });
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000,32,32),seaMat);
+ sea.rotation.x=-Math.PI/2;
+ sea.position.y=-3.2;
+ sea.receiveShadow=true;
+ world.add(sea);
+
+ // 2. Sculpted Mainland Terrain (West & Central-North) + Sand Coast + River Valley
+ const tGeo=new THREE.PlaneGeometry(7600,7600,128,128);
+ tGeo.rotateX(-Math.PI/2);
+ const pos=tGeo.attributes.position;
+ const colors=[];
+ const cGrass=new THREE.Color(0x4b9b47);
+ const cLush=new THREE.Color(0x2f7d42);
+ const cSand=new THREE.Color(0xdfc082);
+ const cDesert=new THREE.Color(0xd29c56);
+ const cRock=new THREE.Color(0x7c7468);
+ const cWaterBed=new THREE.Color(0x165a7a);
+ const tmpC=new THREE.Color();
+
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i);
+  const z=pos.getZ(i);
+  // Coastline curves eastward as z goes negative; ocean dominates x > 1450
+  const coastLineX=1420 + Math.sin(z*0.0014)*340 + Math.cos(z*0.0007)*180;
+  // Winding river flowing from (-1200, -3400) toward the sea around (coastLineX, +900)
+  const riverCenterX=-320 + Math.sin(z*0.0022)*680 + (z+1200)*0.34;
+  const distRiver=Math.abs(x-riverCenterX);
+
+  // Subtle hills & highlands on western/northern ridges
+  const hillNoise=Math.sin(x*0.0025)*Math.cos(z*0.0025)*28 + Math.sin(x*0.006+z*0.004)*11;
+  let y=-1.6;
+  if(x < coastLineX){
+   const inlandFactor=THREE.MathUtils.clamp((coastLineX-x)/900,0,1);
+   const highlandMask=THREE.MathUtils.clamp((-x-900)/2200,0,1)*THREE.MathUtils.clamp((-z-400)/2600,0,1);
+   y=-1.2 + inlandFactor*2.4 + Math.max(0,hillNoise)*inlandFactor*(0.35+highlandMask*1.65);
+   // Carve river channel
+   if(distRiver < 155){
+    const carve=1 - distRiver/155;
+    y -= carve*6.8;
+   }
+  }else{
+   // Underwater seabed sloping into ocean
+   const seaDepth=THREE.MathUtils.clamp((x-coastLineX)/1200,0,1);
+   y = -2.2 - seaDepth*9.5;
+  }
+  pos.setY(i,y);
+
+  if(y < -3.3){
+   tmpC.copy(cWaterBed);
+  }else if(y < 0.35){
+   tmpC.copy(cSand);
+  }else if(x < -650 && z < -300){
+   tmpC.lerpColors(cDesert,cRock,THREE.MathUtils.clamp((y-4)/36,0,1));
+  }else if(y > 18){
+   tmpC.copy(cRock);
+  }else{
+   tmpC.lerpColors(cGrass,cLush,THREE.MathUtils.clamp((Math.sin(x*0.004)*Math.cos(z*0.004)+1)*0.5,0,1));
+  }
+  colors.push(tmpC.r,tmpC.g,tmpC.b);
+ }
+ tGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ tGeo.computeVertexNormals();
+ const terrain=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.05}));
+ terrain.receiveShadow=true;
+ world.add(terrain);
+
+ // River water ribbon & bridges
+ const riverMat=new THREE.MeshPhysicalMaterial({color:0x2196c4,roughness:.15,metalness:.2,transparent:true,opacity:.86});
+ const riverStrip=new THREE.Mesh(new THREE.PlaneGeometry(240,6400,1,40),riverMat);
+ riverStrip.rotation.x=-Math.PI/2;
+ riverStrip.position.set(-220,-2.55,-200);
+ world.add(riverStrip);
+
+ // Coastal Islands & Harbor Piers
+ const islandCoords=[
+  {x:2250,z:-950,r:260,h:28,col:0x4ea34b},
+  {x:2550,z:1150,r:320,h:34,col:0xdcb978},
+  {x:1950,z:2200,r:210,h:20,col:0x52a856}
+ ];
+ islandCoords.forEach((isl,idx)=>{
+  const beach=new THREE.Mesh(new THREE.CylinderGeometry(isl.r*1.12,isl.r*1.28,4,24),mat(0xe3c285,.88));
+  beach.position.set(isl.x,-2.2,isl.z);
+  beach.receiveShadow=true;
+  world.add(beach);
+  const mound=new THREE.Mesh(new THREE.ConeGeometry(isl.r*0.88,isl.h,18),mat(isl.col,.78));
+  mound.position.set(isl.x,isl.h*0.42-1.5,isl.z);
+  mound.castShadow=true;mound.receiveShadow=true;
+  world.add(mound);
+  // Lighthouse on island
+  const tower=new THREE.Mesh(new THREE.CylinderGeometry(7,12,48,14),mat(idx%2?0xf2f4f7:0xd9534f,.45));
+  tower.position.set(isl.x,14,isl.z);
+  tower.castShadow=true;
+  world.add(tower);
+  const beacon=new THREE.Mesh(new THREE.SphereGeometry(4.5,10,10),new THREE.MeshBasicMaterial({color:0xffe07d}));
+  beacon.position.set(isl.x,40,isl.z);
+  world.add(beacon);
+  worldLandmarks.push({name:'جزيرة '+(idx+1),x:isl.x,z:isl.z,color:'#70d9e8',kind:'island'});
+ });
+
+ // 3. Mountain Peaks & Scenic Hills (far enough from runway so takeoff is clean)
+ for(let i=0;i<44;i++){
+  const angle=(i/44)*Math.PI*2;
+  const dist=1550 + (i%5)*580 + Math.random()*280;
+  const mx=Math.cos(angle)*dist - 450;
+  const mz=Math.sin(angle)*dist - 550;
+  // Keep main runway corridor clear
+  if(Math.abs(mx)<240 && mz>-1100 && mz<900)continue;
+  const h=110+Math.random()*290, r=150+Math.random()*230;
+  const mCol=i%3===0?0x7b7267:i%3===1?0x468847:0xc79658;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6+Math.floor(Math.random()*3)),mat(mCol,.84));
+  m.position.set(mx,h/2-3,mz);
+  m.rotation.y=Math.random()*6;
+  m.castShadow=true;m.receiveShadow=true;
+  world.add(m);
+ }
+
+ // 4. Google Maps Inspired City Districts, Avenues & Bridges
+ const roadMat=new THREE.MeshStandardMaterial({color:0x2b3038,roughness:.9});
+ // Main avenues
+ const aveNS=new THREE.Mesh(new THREE.PlaneGeometry(34,2600),roadMat);
+ aveNS.rotation.x=-Math.PI/2;aveNS.position.set(420,-2.35,-650);world.add(aveNS);
+ const aveEW=new THREE.Mesh(new THREE.PlaneGeometry(2400,32),roadMat);
+ aveEW.rotation.x=-Math.PI/2;aveEW.position.set(420,-2.35,-650);world.add(aveEW);
+
+ // Bridge across river
+ const bridge=new THREE.Mesh(new THREE.BoxGeometry(290,9,42),mat(0x8c9aa4,.55,.4));
+ bridge.position.set(-220,1.5,-650);
+ bridge.castShadow=true;bridge.receiveShadow=true;
+ world.add(bridge);
+
+ const buildingPalettes=[0x4da6d9,0xe68a5c,0x58b382,0xe8b86b,0x9b82d6,0xd95f76,0x7aa2b8,0xf0c674];
+ const cityCenters=[
+  {cx:460,cz:-650,spread:680,count:68},
+  {cx:-820,cz:520,spread:520,count:36},
+  {cx:920,cz:680,spread:480,count:32}
+ ];
+ cityCenters.forEach(dc=>{
+  for(let i=0;i<dc.count;i++){
+   const bx=dc.cx+(Math.random()-.5)*dc.spread;
+   const bz=dc.cz+(Math.random()-.5)*dc.spread;
+   if(Math.hypot(bx,bz+120)<210)continue; // keep runway clear
+   const w=28+Math.random()*58, d=28+Math.random()*58;
+   const distCenter=Math.hypot(bx-dc.cx,bz-dc.cz);
+   const h=Math.max(22,(1 - distCenter/(dc.spread*0.75))*(140+Math.random()*130) + 18);
+   const bMat=new THREE.MeshPhysicalMaterial({
+    color:buildingPalettes[(i+Math.floor(Math.random()*8))%buildingPalettes.length],
+    roughness:.35,metalness:.25,clearcoat:.4
+   });
+   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bMat);
+   b.position.set(bx,h/2-2.2,bz);
+   b.castShadow=true;b.receiveShadow=true;
+   world.add(b);
+
+   // Stepped crown / rooftop detail inspired by modern skyline blocks
+   const crown=new THREE.Mesh(new THREE.BoxGeometry(w*0.65,Math.min(18,h*0.14),d*0.65),mat(0xeef4f8,.3,.5));
+   crown.position.set(bx,h-2.2+Math.min(9,h*0.07),bz);
+   world.add(crown);
+  }
+ });
+
+ // 5. Airfield & Runway
+ const runway=new THREE.Mesh(new THREE.PlaneGeometry(105,1500),mat(0x25292e,.92));
+ runway.rotation.x=-Math.PI/2;runway.position.set(0,-2.15,-120);runway.receiveShadow=true;world.add(runway);
+ const edgeLineMat=new THREE.MeshBasicMaterial({color:0xe8b86b});
+ for(const s of [-48,48]){
+  const el=new THREE.Mesh(new THREE.PlaneGeometry(3,1460),edgeLineMat);
+  el.rotation.x=-Math.PI/2;el.position.set(s,-2.08,-120);world.add(el);
+ }
+ const stripeMat=new THREE.MeshBasicMaterial({color:0xf2f6f8});
+ for(let i=0;i<25;i++){
+  const stripe=new THREE.Mesh(new THREE.PlaneGeometry(2.5,28),stripeMat);
+  stripe.rotation.x=-Math.PI/2;stripe.position.set(0,-2.06,-820+i*58);world.add(stripe);
+ }
+ for(const side of [-1,1]){
+  const hang=new THREE.Mesh(new THREE.BoxGeometry(115,34,78),mat(0x4f6d82,.55,.35));
+  hang.position.set(side*155,15,-210);hang.castShadow=true;world.add(hang);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(122,6,86),mat(0xe8b86b,.4,.4));
+  roof.position.set(side*155,34,-210);world.add(roof);
+ }
+
+ // Landing pads & Delivery Beacon
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4, r=1800;
+  const pad=new THREE.Mesh(new THREE.CylinderGeometry(42,46,2,24),mat(0x36414a,.8));
+  pad.position.set(Math.cos(a)*r,-1.5,Math.sin(a)*r);world.add(pad);
+  const lights=new THREE.PointLight(0x70d9e8,1.8,220);
+  lights.position.set(Math.cos(a)*r,14,Math.sin(a)*r);world.add(lights);
+ }
+ const targetBeacon=new THREE.Group();
+ const beaconPole=new THREE.Mesh(new THREE.CylinderGeometry(2.5,4,82,10),mat(0xe8b86b,.3,.6));
+ beaconPole.position.y=39;targetBeacon.add(beaconPole);
+ const beaconLamp=new THREE.PointLight(0xffb85c,5,1100);
+ beaconLamp.position.y=84;targetBeacon.add(beaconLamp);
+ const beaconTop=new THREE.Mesh(new THREE.SphereGeometry(9,14,12),new THREE.MeshBasicMaterial({color:0xffc36b}));
+ beaconTop.position.y=84;targetBeacon.add(beaconTop);
+ targetBeacon.position.set(1800,0,0);
+ world.add(targetBeacon);
+
+ // 6. SEVEN WONDERS OF THE WORLD (3D Sculpted Landmarks)
+ function addWonderPin(grp, yTop, hexCol){
+  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,55,8),new THREE.MeshBasicMaterial({color:hexCol,transparent:true,opacity:.35}));
+  pillar.position.y=yTop+28;grp.add(pillar);
+  const orb=new THREE.Mesh(new THREE.OctahedronGeometry(8,0),new THREE.MeshBasicMaterial({color:hexCol}));
+  orb.position.y=yTop+58;grp.add(orb);
+ }
+
+ // Wonder 1: Pyramids of Giza (الأهرامات)
+ {
+  const g=new THREE.Group(); g.position.set(-1450,-1.5,-1350);
+  const p1=new THREE.Mesh(new THREE.ConeGeometry(135,115,4),mat(0xdcb46c,.85));
+  p1.position.set(0,57.5,0);p1.rotation.y=Math.PI/4;p1.castShadow=true;g.add(p1);
+  const p2=new THREE.Mesh(new THREE.ConeGeometry(105,88,4),mat(0xcfa358,.85));
+  p2.position.set(-185,44,-95);p2.rotation.y=Math.PI/4;p2.castShadow=true;g.add(p2);
+  const p3=new THREE.Mesh(new THREE.ConeGeometry(72,58,4),mat(0xc2954b,.85));
+  p3.position.set(155,29,-120);p3.rotation.y=Math.PI/4;p3.castShadow=true;g.add(p3);
+  addWonderPin(g,115,0xffd166);
+  world.add(g);
+  worldLandmarks.push({name:'الأهرامات',x:g.position.x,z:g.position.z,color:'#ffd166',kind:'wonder'});
+ }
+
+ // Wonder 2: Colosseum (الكولوسيوم)
+ {
+  const g=new THREE.Group(); g.position.set(860,-1.5,-1520);
+  const ringMat=mat(0xd8c39e,.78);
+  for(let tier=0;tier<3;tier++){
+   const rOuter=95-tier*7, rInner=68-tier*6, hTier=18;
+   const ring=new THREE.Mesh(new THREE.CylinderGeometry(rOuter,rOuter*1.03,hTier,28,1,true),ringMat);
+   ring.material.side=THREE.DoubleSide;
+   ring.position.y=tier*hTier+hTier/2;ring.castShadow=true;g.add(ring);
+   const inner=new THREE.Mesh(new THREE.CylinderGeometry(rInner,rInner,hTier,28,1,true),mat(0x9e8868,.9));
+   inner.material.side=THREE.DoubleSide;
+   inner.position.y=tier*hTier+hTier/2;g.add(inner);
+  }
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(68,28),mat(0xc8ad7f,.9));
+  floor.rotation.x=-Math.PI/2;floor.position.y=1.2;g.add(floor);
+  addWonderPin(g,56,0xff9f43);
+  world.add(g);
+  worldLandmarks.push({name:'الكولوسيوم',x:g.position.x,z:g.position.z,color:'#ff9f43',kind:'wonder'});
+ }
+
+ // Wonder 3: Chichen Itza Stepped Pyramid (تشيتشن إيتزا)
+ {
+  const g=new THREE.Group(); g.position.set(1180,-1.5,1420);
+  const stone=mat(0xe6dcc8,.82);
+  for(let s=0;s<6;s++){
+   const w=120-s*16, h=11;
+   const step=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),stone);
+   step.position.y=s*h+h/2;step.castShadow=true;g.add(step);
+  }
+  const temple=new THREE.Mesh(new THREE.BoxGeometry(28,18,28),mat(0xf2ead9,.75));
+  temple.position.y=66+9;temple.castShadow=true;g.add(temple);
+  addWonderPin(g,84,0x48dbfb);
+  world.add(g);
+  worldLandmarks.push({name:'تشيتشن إيتزا',x:g.position.x,z:g.position.z,color:'#48dbfb',kind:'wonder'});
+ }
+
+ // Wonder 4: Petra Monument & Canyon Arch (البتراء)
+ {
+  const g=new THREE.Group(); g.position.set(-1650,-1.5,950);
+  const roseRock=mat(0xc96a5b,.86);
+  const cliffL=new THREE.Mesh(new THREE.BoxGeometry(65,95,85),roseRock);
+  cliffL.position.set(-55,47.5,0);cliffL.castShadow=true;g.add(cliffL);
+  const cliffR=new THREE.Mesh(new THREE.BoxGeometry(65,95,85),roseRock);
+  cliffR.position.set(55,47.5,0);cliffR.castShadow=true;g.add(cliffR);
+  const facade=new THREE.Mesh(new THREE.BoxGeometry(58,66,24),mat(0xdc7d6c,.78));
+  facade.position.set(0,33,18);facade.castShadow=true;g.add(facade);
+  const pediment=new THREE.Mesh(new THREE.ConeGeometry(42,22,4),mat(0xe89685,.78));
+  pediment.position.set(0,76,18);pediment.rotation.y=Math.PI/4;g.add(pediment);
+  addWonderPin(g,95,0xff6b6b);
+  world.add(g);
+  worldLandmarks.push({name:'البتراء',x:g.position.x,z:g.position.z,color:'#ff6b6b',kind:'wonder'});
+ }
+
+ // Wonder 5: Christ the Redeemer (تمثال المسيح)
+ {
+  const g=new THREE.Group(); g.position.set(520,-1.5,1780);
+  const hill=new THREE.Mesh(new THREE.ConeGeometry(92,46,16),mat(0x438a49,.85));
+  hill.position.y=23;hill.castShadow=true;g.add(hill);
+  const ped=new THREE.Mesh(new THREE.BoxGeometry(22,16,22),mat(0xdce3e8,.6));
+  ped.position.y=52;g.add(ped);
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(6.5,8.5,38,14),mat(0xf5f7fa,.35));
+  torso.position.y=78;torso.castShadow=true;g.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(5.5,14,12),mat(0xf5f7fa,.35));
+  head.position.y=102;g.add(head);
+  const arms=new THREE.Mesh(new THREE.BoxGeometry(46,4.5,4.5),mat(0xf5f7fa,.35));
+  arms.position.y=90;arms.castShadow=true;g.add(arms);
+  addWonderPin(g,108,0xfeca57);
+  world.add(g);
+  worldLandmarks.push({name:'تمثال المسيح',x:g.position.x,z:g.position.z,color:'#feca57',kind:'wonder'});
+ }
+
+ // Wonder 6: Machu Picchu Terraces (ماتشو بيتشو)
+ {
+  const g=new THREE.Group(); g.position.set(-1950,-1.5,-260);
+  const terraceMat=mat(0x688c52,.82);
+  for(let t=0;t<5;t++){
+   const r=125-t*18, h=14;
+   const cyl=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.12,h,16),terraceMat);
+   cyl.position.y=t*h+h/2;cyl.castShadow=true;g.add(cyl);
+  }
+  const peak=new THREE.Mesh(new THREE.ConeGeometry(42,48,7),mat(0x5b7a5e,.85));
+  peak.position.set(-18,90,-12);peak.castShadow=true;g.add(peak);
+  addWonderPin(g,114,0x1dd1a1);
+  world.add(g);
+  worldLandmarks.push({name:'ماتشو بيتشو',x:g.position.x,z:g.position.z,color:'#1dd1a1',kind:'wonder'});
+ }
+
+ // Wonder 7: Taj Mahal (تاج محل)
+ {
+  const g=new THREE.Group(); g.position.set(-480,-1.5,-1820);
+  const marble=mat(0xf7fafc,.22,.15);
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(116,10,116),marble);
+  plinth.position.y=5;plinth.receiveShadow=true;g.add(plinth);
+  const mainHall=new THREE.Mesh(new THREE.BoxGeometry(68,36,68),marble);
+  mainHall.position.y=28;mainHall.castShadow=true;g.add(mainHall);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(24,24,18),marble);
+  dome.scale.set(1,1.25,1);dome.position.y=58;dome.castShadow=true;g.add(dome);
+  const spire=new THREE.Mesh(new THREE.CylinderGeometry(0.6,2.2,20,10),mat(0xe8b86b,.25,.8));
+  spire.position.y=92;g.add(spire);
+  for(const mx of [-52,52]){
+   for(const mz of [-52,52]){
+    const min=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.8,56,12),marble);
+    min.position.set(mx,38,mz);min.castShadow=true;g.add(min);
+   }
+  }
+  addWonderPin(g,96,0xff9ff3);
+  world.add(g);
+  worldLandmarks.push({name:'تاج محل',x:g.position.x,z:g.position.z,color:'#ff9ff3',kind:'wonder'});
+ }
+
+ // 7. Fluffy Clouds
+ for(let i=0;i<55;i++){
+  const g=new THREE.Group();
+  for(let j=0;j<5;j++){
+   const s=new THREE.Mesh(new THREE.SphereGeometry(35+Math.random()*35,9,7),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.72}));
+   s.position.set(j*42,Math.random()*18,Math.random()*25);s.scale.y=.55;g.add(s);
+  }
+  g.position.set((Math.random()-.5)*5600,480+Math.random()*820,(Math.random()-.5)*5600);
+  world.add(g);
+ }
+}
+
+function createAircraft(){
+ const root=new THREE.Group();
+ const fuselageMat=new THREE.MeshPhysicalMaterial({color:build.color,roughness:.3,metalness:.22,clearcoat:.55,clearcoatRoughness:.2});
+ const whiteMat=new THREE.MeshStandardMaterial({color:0xe8edf0,roughness:.38,metalness:.18});
+ const darkMat=new THREE.MeshStandardMaterial({color:0x182630,roughness:.34,metalness:.55});
+ const metalMat=new THREE.MeshStandardMaterial({color:0xb8c7ce,roughness:.22,metalness:.82});
+ const glassMat=new THREE.MeshPhysicalMaterial({color:0x4b9dbb,roughness:.08,metalness:.18,clearcoat:1,transparent:true,opacity:.82});
+ const rubberMat=new THREE.MeshStandardMaterial({color:0x101316,roughness:.94});
+ const goldMat=new THREE.MeshStandardMaterial({color:0xe8b86b,roughness:.28,metalness:.65});
+ const glowMat=new THREE.MeshBasicMaterial({color:0xff8a35});
+ const ailerons=[],engineGlows=[],props=[],gearPivots=[],gearDoors=[];
+ let flap=null;
+ const isCargo=build.body==='cargo',isRacer=build.body==='racer';
+ const span=build.span*1.18;
+ // Smooth, tapered fuselage running nose (-Z) to tail (+Z).
+ const profile=[
+  new THREE.Vector2(.025,-5.7),new THREE.Vector2(.22,-5.45),
+  new THREE.Vector2(.48,-4.8),new THREE.Vector2(.66,-3.8),
+  new THREE.Vector2(.72,-2.1),new THREE.Vector2(.70,.8),
+  new THREE.Vector2(.59,2.8),new THREE.Vector2(.42,4.35),
+  new THREE.Vector2(.19,5.25),new THREE.Vector2(.035,5.55)
+ ];
+ const fusGeo=new THREE.LatheGeometry(profile,40);fusGeo.rotateX(Math.PI/2);
+ const fus=new THREE.Mesh(fusGeo,fuselageMat);fus.castShadow=true;fus.receiveShadow=true;root.add(fus);
+ // Engine cowling and spinner.
+ const cowl=new THREE.Mesh(new THREE.CylinderGeometry(.48,.57,1.05,32),whiteMat);
+ cowl.rotation.x=Math.PI/2;cowl.position.z=-5.05;root.add(cowl);
+ const spinner=new THREE.Mesh(new THREE.ConeGeometry(.34,.78,24),metalMat);
+ spinner.rotation.x=-Math.PI/2;spinner.position.z=-5.92;root.add(spinner);
+ const propGroup=new THREE.Group();propGroup.position.set(0,0,-5.95);
+ const bladeCount=build.engine==='turboprop'?4:2;
+ for(let i=0;i<bladeCount;i++){
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(.17,1.75,.075),darkMat);
+  blade.position.y=.82;blade.rotation.z=.12;
+  const pivot=new THREE.Group();pivot.rotation.z=i*Math.PI*2/bladeCount;pivot.add(blade);propGroup.add(pivot);
+ }
+ root.add(propGroup);props.push(propGroup);
+ // Main high wing: broad root, tapered tips, slight dihedral and sweep.
+ function wingPanel(side){
+  const half=span*.5;
+  const shape=new THREE.Shape();
+  shape.moveTo(-.95,-.95);shape.lineTo(half,-.48);shape.lineTo(half,.18);
+  shape.lineTo(-.95,1.05);shape.closePath();
+  const geo=new THREE.ExtrudeGeometry(shape,{depth:.18,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.045});
+  geo.rotateX(Math.PI/2);
+  const mesh=new THREE.Mesh(geo,fuselageMat);
+  mesh.scale.x=side;mesh.position.set(side*.52,.95,-.48);
+  mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
+  // Aileron at each outer trailing edge.
+  const ail=new THREE.Mesh(new THREE.BoxGeometry(half*.42,.075,.34),darkMat);
+  ail.position.set(side*(.52+half*.72),.93,.47);ail.rotation.y=-side*.035;
+  root.add(ail);ailerons.push(ail);
+  // Wingtip nav lights.
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),new THREE.MeshBasicMaterial({color:side<0?0xff3434:0x36e78b}));
+  lamp.position.set(side*(.52+half),.99,-.34);root.add(lamp);
+  // Wing strut.
+  const strut=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,2.55,10),metalMat);
+  strut.position.set(side*1.72,.12,-.4);strut.rotation.z=side*1.02;root.add(strut);
+ }
+ wingPanel(-1);wingPanel(1);
+ // Cabin glazing: windshield, roof and individual side windows.
+ const cabin=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),glassMat);
+ cabin.scale.set(.66,.58,1.55);cabin.position.set(0,.55,-1.82);root.add(cabin);
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(.035,.29,.48),glassMat);
+   win.position.set(side*.665,.53,-.95+i*.78);root.add(win);
+  }
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.035,.085,6.1),goldMat);
+  stripe.position.set(side*.685,-.08,.25);root.add(stripe);
+ }
+ // Horizontal tailplane and elevator.
+ for(const side of [-1,1]){
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(1.9,.12,.82),whiteMat);
+  tail.position.set(side*.91,.16,4.48);tail.rotation.y=-side*.035;root.add(tail);
+ }
+ const elevator=new THREE.Mesh(new THREE.BoxGeometry(3.5,.09,.28),darkMat);
+ elevator.position.set(0,.17,4.82);root.add(elevator);flap=elevator;
+ // Vertical fin and rudder.
+ const finShape=new THREE.Shape();finShape.moveTo(0,0);finShape.lineTo(.72,1.82);finShape.lineTo(1.35,1.82);finShape.lineTo(1.55,0);finShape.closePath();
+ const finGeo=new THREE.ExtrudeGeometry(finShape,{depth:.14,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.035});
+ finGeo.rotateY(Math.PI/2);finGeo.translate(-.07,0,0);
+ const fin=new THREE.Mesh(finGeo,whiteMat);fin.position.set(0,.28,3.7);fin.castShadow=true;root.add(fin);
+ const rudder=new THREE.Mesh(new THREE.BoxGeometry(.08,1.12,.13),goldMat);rudder.position.set(0,1.25,4.36);root.add(rudder);
+ // Tricycle landing gear with proper wheels and fairings.
+ const gearGroup=new THREE.Group();
+ const gearSpecs=[
+  {x:0,y:-.62,z:-3.25,len:.92,r:.29},
+  {x:-1.18,y:-.58,z:.25,len:1.02,r:.36},
+  {x:1.18,y:-.58,z:.25,len:1.02,r:.36}
+ ];
+ gearSpecs.forEach((g)=>{
+  const pivot=new THREE.Group();pivot.position.set(g.x,g.y,g.z);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.065,.085,g.len,12),metalMat);
+  leg.position.y=-g.len*.48;pivot.add(leg);
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(g.r,g.r,.22,24),rubberMat);
+  wheel.rotation.z=Math.PI/2;wheel.position.y=-g.len;pivot.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(g.r*.48,g.r*.48,.235,20),metalMat);
+  hub.rotation.z=Math.PI/2;hub.position.y=-g.len;pivot.add(hub);
+  const fork=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.42,10),whiteMat);
+  fork.position.set(0,-g.len+.12,0);fork.rotation.z=.16;pivot.add(fork);
+  gearGroup.add(pivot);gearPivots.push({pivot,axis:'x',dir:1,wheel});
+  const doorPivot=new THREE.Group();doorPivot.position.set(g.x+(g.x===0?.16:g.x*.18),g.y+.05,g.z);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(.055,.42,.72),fuselageMat);door.position.y=-.2;doorPivot.add(door);
+  gearGroup.add(doorPivot);gearDoors.push({doorPivot,dir:g.x<0?-1:1});
+ });
+ root.add(gearGroup);
+ // Small antenna and exhaust details.
+ const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,.42,8),metalMat);
+ antenna.position.set(0,.82,1.65);root.add(antenna);
+ const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.28,12),darkMat);
+ exhaust.rotation.x=Math.PI/2;exhaust.position.set(.43,-.3,2.1);root.add(exhaust);
+ const plume=new THREE.Mesh(new THREE.ConeGeometry(.14,.65,12),glowMat);
+ plume.rotation.x=Math.PI/2;plume.position.set(.43,-.3,2.52);plume.visible=false;root.add(plume);engineGlows.push(plume);
+ root.userData={flap,ailerons,gearGroup,gearPivots,gearDoors,engineGlows,props};
+ root.scale.setScalar(2.15);
+ root.rotation.order='YXZ';
+ return root;
+}
+function refreshAircraft(){if(aircraft){world.remove(aircraft);aircraft.traverse(o=>{if(o.geometry)o.geometry.dispose();});}aircraft=createAircraft();world.add(aircraft);}
+function showMenuView(id){state.view=id;show(id);if(id==='hangar'){setTimeout(refreshHangarPreview,40);}}
+function startBoot(){let p=0;const timer=setInterval(()=>{p=Math.min(100,p+1);$('bootbar').style.width=p+'%';$('bootpct').textContent='INITIALIZING WORLD SYSTEMS — '+String(p).padStart(2,'0')+'%';if(p>=100){clearInterval(timer);setTimeout(()=>{if(localStorage.getItem('skyloop-session')){try{const ss=JSON.parse(localStorage.getItem('skyloop-session'));state.pilot=(ss.email||'PILOT').split('@')[0].toUpperCase();state.guest=false;enterMain();}catch(e){localStorage.removeItem('skyloop-session');show('auth');}}else show('auth');},220);}},40);}
+let authMode='login';function authOpen(mode){authMode=mode;$('authChoice').style.display='none';$('authForm').classList.add('show');$('authTitle').textContent=mode==='signup'?'إنشاء حساب طيار':'تسجيل الدخول';$('authDesc').textContent=mode==='signup'?'أنشئ هوية محلية لحفظ إعداداتك على هذا الجهاز.':'أدخل بيانات حسابك المحلي للمتابعة.';$('authSubmit').textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';$('authMsg').textContent='تنبيه: هذا إصدار تجريبي؛ الحساب يُحفظ محلياً على الجهاز ولا يرسل بريداً أو يتحقق منه عبر الإنترنت.';}
+function enterMain(){show('main');$('pilotName').textContent=state.pilot;$('pilotRank').textContent=(state.guest?'GUEST SESSION':'FLIGHT CADET')+' · '+state.xp+' XP';$('pilotId').textContent=state.pilotId;$('pilotXP').textContent=state.xp;$('pilotLevel').textContent=state.level;$('pilotCredits').textContent=state.credits;$('shopCredits').textContent=state.credits+' CR';updateStats();}
+function updateStats(){const e=engineData[build.engine],b=bodyData[build.body];$('hangarPlane').textContent='SL / '+build.body.toUpperCase();$('statPower').textContent=Math.round(e.power/1250*100)+'%';$('statWing').textContent=(build.span*1.33).toFixed(1)+' M²';$('statFuel').textContent=build.tank+' L';}
+$('loginPick').onclick=()=>authOpen('login');$('signupPick').onclick=()=>authOpen('signup');$('guestPick').onclick=()=>{state.guest=true;state.pilot='GUEST PILOT';sessionStorage.setItem('skyloop-guest','1');enterMain();};$('authBack').onclick=()=>{$('authForm').classList.remove('show');$('authChoice').style.display='grid';};$('authSubmit').onclick=()=>{const email=$('email').value.trim().toLowerCase(),pw=$('password').value;if(!/^\S+@\S+\.\S+$/.test(email)){ $('authMsg').textContent='أدخل بريداً إلكترونياً بصيغة صحيحة.';return;}if(pw.length<6){$('authMsg').textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';return;}let users={};try{users=JSON.parse(localStorage.getItem('skyloop-users')||'{}')}catch(e){};if(authMode==='reset'){if(!users[email]){$('authMsg').textContent='لا يوجد حساب بهذا البريد على هذا الجهاز.';return;}users[email]=pw;localStorage.setItem('skyloop-users',JSON.stringify(users));authOpen('login');$('password').placeholder='كلمة المرور (6 أحرف على الأقل)';$('password').value='';$('authMsg').textContent='تم تغيير كلمة المرور. سجّل الدخول الآن.';return;}if(authMode==='signup'){if(users[email]){$('authMsg').textContent='هذا البريد مسجل على هذا الجهاز بالفعل.';return;}users[email]=pw;localStorage.setItem('skyloop-users',JSON.stringify(users));}else if(users[email]!==pw){$('authMsg').textContent='بيانات الدخول غير صحيحة أو الحساب غير موجود على هذا الجهاز.';return;}localStorage.setItem('skyloop-session',JSON.stringify({email}));state.guest=false;state.email=email;state.pilot=email.split('@')[0].toUpperCase();enterMain();};$('logout').onclick=()=>{localStorage.removeItem('skyloop-session');sessionStorage.removeItem('skyloop-guest');state.guest=true;state.pilot='GUEST PILOT';show('auth');$('authForm').classList.remove('show');$('authChoice').style.display='grid';};$('backTitle').onclick=()=>show('boot');
+// navigation
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{const v=b.dataset.view;showMenuView(v);};document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('main'));
+// airports
+const airportCoords={coast:{x:0,y:4.5,z:560,h:0},valley:{x:-1800,y:4.5,z:0,h:Math.PI/2},island:{x:1800,y:4.5,z:0,h:-Math.PI/2},city:{x:0,y:4.5,z:-650,h:Math.PI}};
+const airports=[['مطار الساحل الدولي','مدرج طويل · خدمات كاملة','coast'],['قاعدة الوادي','مدرج جبلي · تحدي هبوط','valley'],['مطار الجزيرة','مدرج قصير · رياح بحرية','island'],['مهابط المدينة','مدرج حضري · حركة كثيفة','city']];let selectedAirport='coast';airports.forEach((a,i)=>{const b=document.createElement('button');b.className='tile'+(!i?' active':'');b.innerHTML=`<span class="tag">AIRFIELD 0${i+1}</span><h3>${a[0]}</h3><p>${a[1]}</p>`;b.onclick=()=>{selectedAirport=a[2];document.querySelectorAll('#airports .tile').forEach(x=>x.classList.remove('active'));b.classList.add('active');};$('airports').appendChild(b);});
+for(const b of document.querySelectorAll('[data-track]'))b.onclick=()=>{state.track=b.dataset.track;document.querySelectorAll('[data-track]').forEach(x=>x.classList.toggle('active',x===b));};for(const b of document.querySelectorAll('[data-laps]'))b.onclick=()=>{state.laps=+b.dataset.laps;document.querySelectorAll('[data-laps]').forEach(x=>x.classList.toggle('active',x===b));};for(const b of document.querySelectorAll('[data-bot]'))b.onclick=()=>{state.bot=b.dataset.bot;document.querySelectorAll('[data-bot]').forEach(x=>x.classList.toggle('active',x===b));};for(const b of document.querySelectorAll('[data-mission]'))b.onclick=()=>{state.mission=b.dataset.mission;document.querySelectorAll('[data-mission]').forEach(x=>x.classList.toggle('active',x===b));};
+// builder controls
+for(const group of ['body','wing','engine'])document.querySelectorAll(`[data-${group}]`).forEach(b=>b.onclick=()=>{build[group]=b.dataset[group];document.querySelectorAll(`[data-${group}]`).forEach(x=>x.classList.toggle('active',x===b));updateBuildStats();});$('wingSpan').oninput=e=>{build.span=+e.target.value;updateBuildStats();};$('tank').oninput=e=>{build.tank=+e.target.value;updateBuildStats();};$('airColor').oninput=e=>{build.color=e.target.value;updateBuildStats();refreshAircraft();};function updateBuildStats(){const b=bodyData[build.body],e=engineData[build.engine],w=wingData[build.wing],weight=Math.round(b.weight+(build.span-12)*24+(build.tank-120)*.8+(build.engine==='jet'?130:build.engine==='turboprop'?70:0));$('spWeight').textContent=weight;$('spPower').textContent=e.power;$('spWing').textContent=(build.span*1.33*w.lift).toFixed(1);$('spFuel').textContent=build.tank;$('spStall').textContent=Math.round(b.stall*Math.sqrt(weight/b.weight)/Math.sqrt(w.lift));$('spRange').textContent=Math.round(build.tank/e.burn*5.2);if($('wingSpanVal'))$('wingSpanVal').textContent=build.span+'m';if($('tankVal'))$('tankVal').textContent=build.tank+'L';if($('hangarCompatInfo')){const ratio=e.power/(weight/10);$('hangarCompatInfo').textContent=ratio>42?'أداء مرتفع جداً: تسارع سريع ومناورة حادة.':ratio>28?'توازن ممتاز: مناسب للرحلات والمهمات والسباقات.':'حمولة ثقيلة نسبياً: استخدم مدرجاً أطول للإقلاع السلس.';}}
+$('saveBuild').onclick=()=>{
+ try{
+  const cur=JSON.parse(localStorage.getItem('skyloop-progress')||'{}');
+  cur.build={...build};
+  cur.xp=state.xp;
+  cur.credits=state.credits;
+  cur.level=state.level;
+  cur.pilotId=state.pilotId;
+  localStorage.setItem('skyloop-progress',JSON.stringify(cur));
+  localStorage.setItem('skyloop-saved-theme',JSON.stringify({...build}));
+ }catch(e){}
+ refreshAircraft();
+ updateStats();
+ awardProgress(0,0);
+ toast('تم حفظ الثيم وتصميم الطائرة بشكل دائم');
+};
+// settings
+for(const b of document.querySelectorAll('[data-quality]'))b.onclick=()=>{state.quality=b.dataset.quality;document.querySelectorAll('[data-quality]').forEach(x=>x.classList.toggle('active',x===b));renderer.setPixelRatio(Math.min(devicePixelRatio,state.quality==='low'?1:state.quality==='medium'?1.5:2));};for(const b of document.querySelectorAll('#controlType [data-control]'))if(b.dataset.control) b.onclick=()=>{state.control=b.dataset.control;document.querySelectorAll('#controlType [data-control]').forEach(x=>x.classList.toggle('active',x===b));};$('soundToggle').onclick=()=>{state.sound=!state.sound;$('soundToggle').textContent='المؤثرات الصوتية: '+(state.sound?'تشغيل':'إيقاف');$('soundToggle').classList.toggle('active',state.sound);};$('resetProgress').onclick=()=>{if(confirm('مسح الحسابات والإعدادات المحفوظة على هذا الجهاز؟')){localStorage.removeItem('skyloop-users');localStorage.removeItem('skyloop-session');localStorage.removeItem('skyloop-progress');alert('تم مسح البيانات المحلية.');}};
+// launch modes
+for(const b of document.querySelectorAll('.launch'))b.onclick=()=>launch(b.dataset.mode);
+let flightInputs={rollL:0,rollR:0,pitchU:0,pitchD:0,throttle:0,brake:0};function launch(mode){state.mode=mode;state.flightTime=0;state.heading=0;state.pitch=0;state.roll=0;state.speed=mode==='race'?170:0;state.alt=mode==='race'?480:3;state.fuel=100;state.throttle=mode==='race'?.88:.42;state.pos.set(0,state.alt,0);state.vel.set(0,0,-1);state.landed=false;state.missionDone=false;state.gear=true;if(botAircraft){world.remove(botAircraft);botAircraft.traverse(o=>{if(o.geometry)o.geometry.dispose();});botAircraft=null;}if(mode==='race'){botAircraft=createAircraft();botAircraft.traverse(o=>{if(o.material&&o.material.color)o.material.color.set(0xe5a45d);});world.add(botAircraft);}syncGearVisual(true);$('touchControls').style.display=state.control==='keyboard'?'none':'flex';if(mode==='race')state.heading=0;if(mode==='mission')showMission('MISSION ACTIVE · DELIVER CARGO TO THE MARKED AIRFIELD');else showMission(mode==='race'?'RACE START · FOLLOW THE CHECKPOINTS':'FREE FLIGHT · EXPLORE THE REGION');show('flight');camera.position.set(0,state.alt+15,35);}
+function showMission(s){$('missionToast').textContent=s;$('missionToast').style.display='block';setTimeout(()=>$('missionToast').style.display='none',3200);}
+for(const b of document.querySelectorAll('[data-control^="roll"],[data-control^="pitch"],[data-control="throttle"],[data-control="brake"]')){const k=b.dataset.control;const down=e=>{e.preventDefault();flightInputs[k]=1;b.setPointerCapture?.(e.pointerId);},up=()=>flightInputs[k]=0;b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('flight').classList.contains('active'))pauseFlight();if(e.key==='ArrowLeft'||e.key==='a')flightInputs.rollL=1;if(e.key==='ArrowRight'||e.key==='d')flightInputs.rollR=1;if(e.key==='ArrowUp'||e.key==='w')flightInputs.pitchU=1;if(e.key==='ArrowDown'||e.key==='s')flightInputs.pitchD=1;if(e.key==='Shift')flightInputs.throttle=1;if(e.key==='Control')flightInputs.brake=1;});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')flightInputs.rollL=0;if(e.key==='ArrowRight'||e.key==='d')flightInputs.rollR=0;if(e.key==='ArrowUp'||e.key==='w')flightInputs.pitchU=0;if(e.key==='ArrowDown'||e.key==='s')flightInputs.pitchD=0;if(e.key==='Shift')flightInputs.throttle=0;if(e.key==='Control')flightInputs.brake=0;});
+state.gearAnim=1;
+function syncGearVisual(instant=false){
+ const gBtn=$('gear');
+ if(gBtn){
+  gBtn.textContent='🛞';
+  gBtn.style.borderColor=state.gear?'var(--green)':'var(--gold)';
+  gBtn.style.color=state.gear?'var(--green)':'var(--gold)';
+ }
+ if(instant){
+  state.gearAnim=state.gear?1:0;
+  applyGearAnimation();
+ }
+}
+function applyGearAnimation(){
+ if(!aircraft||!aircraft.userData.gearPivots)return;
+ const t=state.gearAnim;
+ // Smooth cubic ease-in-out curve for realistic hydraulic gear motion
+ const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ aircraft.userData.gearGroup.visible=ease>0.02;
+ aircraft.userData.gearPivots.forEach(gp=>{
+  const fold=(1-ease)*(Math.PI*0.52)*gp.dir;
+  if(gp.axis==='x')gp.pivot.rotation.x=fold;
+  else gp.pivot.rotation.z=fold;
+  gp.pivot.position.y=gp.pivot.position.y;
+  gp.pivot.scale.setScalar(0.45+0.55*ease);
+ });
+ if(aircraft.userData.gearDoors){
+  aircraft.userData.gearDoors.forEach(gd=>{
+   // Doors swing open cleanly as gear deploys and close flush when gear retracts
+   gd.doorPivot.rotation.z=ease*(Math.PI*0.42)*gd.dir;
+   gd.doorPivot.visible=ease>0.02;
+  });
+ }
+}
+$('gear').onclick=()=>{state.gear=!state.gear;syncGearVisual(false);showMission(state.gear?'جاري إنزال عجلات الهبوط...':'جاري رفع عجلات الهبوط...');};$('cam').onclick=()=>{state.cameraMode=(state.cameraMode||0)+1;state.cameraMode%=3;};$('pauseBtn').onclick=pauseFlight;$('exitFlight').onclick=()=>show('main');function pauseFlight(){show('pause');} $('resume').onclick=()=>show('flight');$('restartFlight').onclick=()=>launch(state.mode);$('quitFlight').onclick=()=>show('main');
+function updatePhysics(dt){state.flightTime+=dt;const b=bodyData[build.body],e=engineData[build.engine],w=wingData[build.wing],weight=b.weight+(build.span-12)*24+(build.tank-120)*.8;const rollInput=flightInputs.rollL-flightInputs.rollR,pitchInput=flightInputs.pitchU-flightInputs.pitchD;state.roll+=(rollInput*.9-state.roll)*Math.min(1,dt*2.6);state.heading+=state.roll*dt*.55;state.pitch+=(pitchInput*.72-state.pitch)*Math.min(1,dt*2.4);state.pitch=THREE.MathUtils.clamp(state.pitch,-.55,.55);if(flightInputs.throttle)state.throttle=Math.min(1,state.throttle+dt*.22);else if(flightInputs.brake)state.throttle=Math.max(0,state.throttle-dt*.38);const speedMs=state.speed/3.6,stall=b.stall*Math.sqrt(weight/b.weight)/Math.sqrt(w.lift);const liftFactor=Math.max(0,(state.speed/stall)**2);const lift=9.81*weight*Math.min(1.8,liftFactor)*w.lift;const drag=(.5*.002*state.speed*state.speed*b.drag*(w.drag))*((state.gear?.1:1));const thrust=e.power*state.throttle*8.0;const accel=(thrust-drag)/Math.max(350,weight);state.speed=Math.max(0,Math.min(480,state.speed+accel*dt*3.6));if(state.speed>stall){const climb=(9.81*liftFactor*w.lift-9.81)*Math.cos(state.roll)+Math.sin(state.pitch)*speedMs*.8;state.alt+=climb*dt;}else{state.alt-=Math.max(2,(stall-state.speed)*.13)*dt;}
+state.heading=(state.heading+Math.PI*2)%(Math.PI*2);const distance=speedMs*dt;state.pos.x+=Math.sin(state.heading)*distance;state.pos.z-=Math.cos(state.heading)*distance;state.pos.y=state.alt;if(state.mode==='race'&&botAircraft){const pace=state.bot==='rookie'?.72:state.bot==='elite'?1.12:.92;const bt=state.flightTime*pace*.17;const br=760;botAircraft.position.set(Math.sin(bt)*br,420+Math.sin(bt*2)*65,-Math.cos(bt)*br-450);botAircraft.rotation.set(-.05*Math.cos(bt*2),-bt,Math.cos(bt)*.12);botAircraft.userData.flap.rotation.x=Math.sin(bt)*.12;}state.fuel=Math.max(0,state.fuel-e.burn*state.throttle*dt/Math.max(60,build.tank)*100);if(state.fuel<=0)state.throttle=0;
+if(state.alt<3){state.alt=3;if(state.speed<stall*.8&&Math.abs(state.roll)<.12&&state.gear){state.landed=true;state.speed=0;state.throttle=0;if(!state.missionDone&&state.mode==='mission'){const nearTarget=Math.hypot(state.pos.x-1800,state.pos.z)<240;if(nearTarget){state.missionDone=true;showMission('DELIVERY COMPLETE · LANDING CONFIRMED');}else showMission('LANDED OUTSIDE DELIVERY ZONE · FIND THE BEACON');}else showMission('LANDED · AIRCRAFT SECURED');}else if(state.speed>stall*.8){state.alt=3;state.speed*=.995;}}
+const yaw=state.heading;aircraft.position.set(state.pos.x,state.alt,state.pos.z);aircraft.rotation.set(state.pitch,-yaw,state.roll);aircraft.userData.flap.rotation.x=-state.pitch*.4;const dir=new THREE.Vector3(Math.sin(yaw),-.05,-Math.cos(yaw));const target=aircraft.position.clone().add(new THREE.Vector3(0,7,28).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));const camMode=state.cameraMode||0;if(camMode===1){camera.position.copy(aircraft.position).add(new THREE.Vector3(0,2,1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));camera.rotation.set(state.pitch,-yaw,0,'YXZ');}else{const desired=aircraft.position.clone().add(new THREE.Vector3(0,camMode===2?24:11,camMode===2?70:34).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));camera.position.lerp(desired,1-Math.exp(-dt*2.4));camera.lookAt(aircraft.position.clone().add(new THREE.Vector3(0,0,-18).applyAxisAngle(new THREE.Vector3(0,1,0),yaw)));}
+$('speed').textContent=String(Math.round(state.speed)).padStart(3,'0');$('fuel').textContent=Math.round(state.fuel)+'%';
+if($('fuelBarFill'))$('fuelBarFill').style.width=Math.max(0,Math.min(100,state.fuel))+'%';
+if($('speedArc')&&$('speedNeedle')){
+ const ratio=Math.max(0,Math.min(1,state.speed/480));
+ $('speedArc').style.strokeDashoffset=(138*(1-ratio)).toFixed(1);
+ const angle=-110+ratio*220;
+ $('speedNeedle').style.transform='rotate('+angle.toFixed(1)+'deg)';
+}
+}
+function render(){const dt=Math.min(.04,clock.getDelta());if($('flight').classList.contains('active')){if(aircraft)aircraft.visible=!state.crashed;updatePhysics(dt);}else{if(aircraft){aircraft.visible=false;clearExplosion();}updateEngineSound();const t=performance.now()*.00015;camera.position.lerp(new THREE.Vector3(Math.sin(t)*45,38,140+Math.cos(t)*25),.02);camera.lookAt(0,18,-220);}renderer.render(scene,camera);}
+// orientation hint: game remains playable on desktop; mobile prompt encourages landscape.
+function orientation(){const r=$('rotate');r.style.display=innerWidth<innerHeight&&innerWidth<900?'flex':'none';}window.addEventListener('resize',orientation);orientation();
+
+// --- SKYLOOP FLIGHT SYSTEMS: handling, collision, audio, progression ---
+function awardProgress(xp,credits){state.xp+=xp;state.credits+=credits;state.level=1+Math.floor(state.xp/1000);localStorage.setItem('skyloop-progress',JSON.stringify({xp:state.xp,credits:state.credits,level:state.level,pilotId:state.pilotId,build}));$('pilotXP').textContent=state.xp;$('pilotCredits').textContent=state.credits;$('pilotLevel').textContent=state.level;$('pilotRank').textContent='LEVEL '+state.level+' · '+state.xp+' XP';$('shopCredits').textContent=state.credits+' CR';}
+try{
+ const savedTheme=JSON.parse(localStorage.getItem('skyloop-saved-theme')||'null');
+ const saved=JSON.parse(localStorage.getItem('skyloop-progress')||'{}');
+ if(saved.xp!=null){state.xp=saved.xp;state.credits=saved.credits??1200;state.level=saved.level??1;state.pilotId=saved.pilotId||state.pilotId;}
+ const activeTheme=savedTheme||saved.build;
+ if(activeTheme){
+  Object.assign(build,activeTheme);
+  document.querySelectorAll('[data-body]').forEach(x=>x.classList.toggle('active',x.dataset.body===build.body));
+  document.querySelectorAll('[data-wing]').forEach(x=>x.classList.toggle('active',x.dataset.wing===build.wing));
+  document.querySelectorAll('[data-engine]').forEach(x=>x.classList.toggle('active',x.dataset.engine===build.engine));
+  if($('wingSpan'))$('wingSpan').value=build.span;
+  if($('tank'))$('tank').value=build.tank;
+  if($('airColor'))$('airColor').value=build.color;
+ }
+ localStorage.setItem('skyloop-progress',JSON.stringify({xp:state.xp,credits:state.credits,level:state.level,pilotId:state.pilotId,build:{...build}}));
+}catch(e){}
+var audioCtx=null,engineOsc=null,engineGain=null,musicTimer=null,musicOn=true,sfxOn=true;
+function audioStart(){if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();engineOsc=audioCtx.createOscillator();const g=audioCtx.createGain();engineGain=g;engineOsc.type='sawtooth';engineOsc.frequency.value=65;g.gain.value=.0001;engineOsc.connect(g);g.connect(audioCtx.destination);engineOsc.start();startMusic();}catch(e){}}
+function startMusic(){if(!audioCtx||!musicOn||musicTimer)return;const notes=[110,146.83,164.81,130.81];let n=0;musicTimer=setInterval(()=>{if(!audioCtx||!musicOn)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=notes[n++%notes.length];g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.025,audioCtx.currentTime+.08);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+1.2);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+1.25);},1350);}
+function sfx(freq=180,dur=.18,type='triangle',vol=.09){if(!sfxOn)return;audioStart();if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.45),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);}
+function updateEngineSound(){if(!audioCtx||!engineOsc||!engineGain)return;const rpm=55+state.throttle*105+(state.speed*.12);engineOsc.frequency.setTargetAtTime(rpm,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime($('flight').classList.contains('active')?.018:0.0001,audioCtx.currentTime,.15);}
+function addCollisionProps(){collisionObjects=[];const props=[[-180,18,-420,18,36,18],[210,24,-720,24,48,24],[520,30,-1050,28,60,28],[-470,25,-1380,25,50,25],[850,20,-1800,22,40,22],[-900,35,-2200,35,70,35],[1300,24,-2600,26,48,26]];props.forEach((a,i)=>{const [x,y,z,w,h,d]=a;const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(i%2?0x9b6c48:0x647d88,.85,.08));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;world.add(mesh);collisionObjects.push({mesh,r:Math.max(w,d)*.62+h*.25});});}
+let colliders=[],boomParts=[],boomLight=null;
+function buildColliders(){colliders=[];world.children.forEach(o=>{if(!o.isMesh)return;const g=o.geometry;if(g.type==='ConeGeometry')colliders.push({c:1,x:o.position.x,z:o.position.z,r:g.parameters.radius,h:g.parameters.height,b:o.position.y-g.parameters.height/2});else if(g.type==='BoxGeometry'&&g.parameters.height>8)colliders.push({c:0,box:new THREE.Box3().setFromObject(o).expandByScalar(2.5)});});}
+function hitsSomething(p){for(const k of colliders){if(k.c){const t=(p.y-k.b)/k.h;if(t>=0&&t<=1&&Math.hypot(p.x-k.x,p.z-k.z)<k.r*(1-t)*.82+2)return true;}else if(k.box.containsPoint(p))return true;}return false;}
+function boom(){if(!sfxOn)return;audioStart();if(!audioCtx||!noiseBuf)return;const t=audioCtx.currentTime,n=audioCtx.createBufferSource();n.buffer=noiseBuf;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2500,t);f.frequency.exponentialRampToValueAtTime(80,t+1.4);const g=audioCtx.createGain();g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+1.5);n.connect(f);f.connect(g);g.connect(masterG);n.start(t);n.stop(t+1.6);}
+function explode(reason){if(state.crashed)return;state.crashed=true;state.crashTimer=1.8;state.throttle=0;state.speed=0;state.vy=0;if(audioCtx&&engineGain){engineGain.gain.cancelScheduledValues(audioCtx.currentTime);engineGain.gain.setValueAtTime(.0001,audioCtx.currentTime);}if(audioCtx&&windGain){windGain.gain.cancelScheduledValues(audioCtx.currentTime);windGain.gain.setValueAtTime(.0001,audioCtx.currentTime);}$('crashReason').textContent=reason;aircraft.visible=false;boom();const cols=[0xff7a1a,0xffc23d,0x333333,0xff4a1a];for(let i=0;i<46;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1+Math.random()*2.2,6,5),new THREE.MeshBasicMaterial({color:cols[i%4],transparent:true}));m.position.copy(aircraft.position);m.userData.v=new THREE.Vector3((Math.random()-.5)*60,Math.random()*45,(Math.random()-.5)*60);m.userData.life=1.6;world.add(m);boomParts.push(m);}boomLight=new THREE.PointLight(0xffa040,8,400);boomLight.position.copy(aircraft.position);world.add(boomLight);}
+function crash(r){explode(r);}
+function stepExplosion(dt){boomParts.forEach(m=>{m.position.addScaledVector(m.userData.v,dt);m.userData.v.y-=30*dt;m.userData.life-=dt;m.material.opacity=Math.max(0,m.userData.life/1.6);m.scale.multiplyScalar(1+dt*.9);});if(boomLight)boomLight.intensity=Math.max(0,boomLight.intensity-dt*5);}
+function clearExplosion(){if(!boomParts.length&&!boomLight)return;boomParts.forEach(m=>{world.remove(m);m.geometry.dispose();m.material.dispose();});boomParts=[];if(boomLight){world.remove(boomLight);boomLight=null;}}
+function toast(m){showMission(m);}
+function updatePhysics(dt){
+if(state.mode==='edit')return;
+if(state.crashed){updateEngineSound();stepExplosion(dt);state.crashTimer-=dt;if(state.crashTimer<=0)show('crash');return;}
+state.flightTime+=dt;
+const groundY=4.5;
+const b=bodyData[build.body],e=engineData[build.engine],w=wingData[build.wing],clamp=THREE.MathUtils.clamp;
+const mass=b.weight+(build.span-12)*24+(build.tank-120)*.8+(build.engine==='jet'?130:build.engine==='turboprop'?70:0);
+const stallMs=b.stall*Math.sqrt(mass/b.weight)/Math.sqrt(w.lift)/3.6;
+
+// True speed in m/s
+let v=state.speed/3.6;
+const rollIn=flightInputs.rollR-flightInputs.rollL;
+const pitchIn=flightInputs.pitchU-flightInputs.pitchD;
+
+// Throttle control (smooth spool-up / spool-down)
+if(flightInputs.throttle)state.throttle=Math.min(1,state.throttle+dt*.36);
+if(flightInputs.brake)state.throttle=Math.max(0,state.throttle-dt*.52);
+
+const hasFuel=state.fuel>0;
+const effThrottle=hasFuel?state.throttle:0;
+
+// Pitch response depends on airflow (control authority increases with airspeed)
+const airAuthority=clamp((v-6)/38,0.18,1.0);
+const targetPitch=pitchIn*(state.airborne?.44:.14)*airAuthority;
+state.pitch+=(targetPitch-state.pitch)*Math.min(1,dt*(pitchIn?2.1:1.35));
+state.pitch=clamp(state.pitch,state.airborne?-.42:0,.42);
+
+// Roll & coordinated turn physics in flight
+if(state.airborne){
+ const targetRoll=rollIn*.78*airAuthority;
+ state.roll+=(targetRoll-state.roll)*Math.min(1,dt*(rollIn?2.4:1.65));
+ // Bank angle creates horizontal lift component -> turn rate = (g * tan(bank)) / v
+ const safeSpeedForTurn=Math.max(v,26);
+ const turnRate=clamp((9.81*Math.tan(state.roll))/safeSpeedForTurn,-.72,.72);
+ state.heading+=turnRate*dt;
+ // Slight nose-down tendency in steep bank
+ state.pitch-=Math.abs(state.roll)*0.045*dt;
+}else{
+ state.roll+=(0-state.roll)*Math.min(1,dt*6);
+ // Nosewheel steering on runway
+ state.heading+=rollIn*dt*.55*clamp(v/10,0,1);
+}
+
+// Thrust, parasitic/induced drag, rolling resistance, and gravity/pitch energy exchange
+const maxThrustN=e.power*745.7*.62/Math.max(v,16);
+const thrust=Math.min(maxThrustN,mass*9.81*.42)*effThrottle;
+const drag=.5*1.225*v*v*b.drag*10.5*w.drag*(state.gear?1.16:1);
+const rollFriction=!state.airborne&&v>.05?mass*9.81*(flightInputs.brake?.62:.035):0;
+const gravityAlongPath=-9.81*Math.sin(state.pitch)*(state.airborne?1:0.25);
+
+let acc=(thrust-drag-rollFriction)/mass + gravityAlongPath;
+v=clamp(v+acc*dt,0,540/3.6);
+if(!state.airborne&&flightInputs.brake&&v<1.0)v=0;
+state.speed=v*3.6;
+
+// Propeller spin
+if(aircraft&&aircraft.userData.props&&hasFuel){
+ aircraft.userData.props.forEach(p=>{p.rotation.z+=dt*(12+effThrottle*46);});
+}
+
+// Takeoff & Climb/Descent aerodynamic lift model
+if(!state.airborne){
+ if(v>=stallMs*1.02&&state.pitch>.035&&pitchIn>0){
+  state.airborne=true;
+  state.hasFlown=true;
+  state.landed=false;
+  state.vy=Math.max(2.2,Math.sin(state.pitch)*v*.62);
+ }else{
+  state.alt=groundY;
+  state.vy=0;
+ }
+}
+
+if(state.airborne){
+ // Lift-to-weight ratio & flight-path vertical velocity
+ const liftRatio=clamp(((v*v)/(stallMs*stallMs))*w.lift,0,1.65);
+ const climbFromPitch=Math.sin(state.pitch)*v*.78;
+ const gravitySink=(liftRatio-1)*9.81*0.65;
+ let targetVy=climbFromPitch + gravitySink;
+
+ // Stall behavior when speed drops below stall speed
+ if(v<stallMs*.88){
+  const stallDeficit=(stallMs*.88-v)/Math.max(1,stallMs);
+  targetVy=Math.min(targetVy,-(4.5+stallDeficit*18));
+  state.pitch+=(-.24-state.pitch)*Math.min(1,dt*1.5);
+ }
+
+ state.vy+=(targetVy-state.vy)*Math.min(1,dt*2.2);
+ state.vy=clamp(state.vy,-22,22);
+ state.alt+=state.vy*dt;
+
+ if(state.alt<=groundY){
+  const safeGear=state.gear;
+  const safeSink=state.vy>-12.0;
+  const safeAttitude=Math.abs(state.roll)<.45&&state.pitch>-.32&&state.pitch<.42;
+  const safeSpeed=v<stallMs*3.3;
+  if(!safeGear||!safeSink||!safeAttitude||!safeSpeed){
+   const reason=!safeGear?'هبطت بدون إنزال العجلات! اضغط زر العجلات قبل الهبوط.':!safeSink?'معدل الهبوط سريع جداً — ارفع مقدمة الطائرة قليلاً قبل ملامسة الأرض.':!safeAttitude?'زاوية الطائرة غير مستقرة عند ملامسة المدرج.':'السرعة عالية جداً عند الهبوط — خفف السرعة بـ BRAKE.';
+   explode(reason);return;
+  }
+  state.airborne=false;state.alt=groundY;state.vy=0;state.roll=0;state.pitch=0;
+  state.throttle=Math.min(state.throttle,.22);
+  sfx(240,.2,'sine',.07);
+  if(state.hasFlown&&!state.landed){
+   state.landed=true;
+   if(state.mode==='mission'){
+    const mRewards={parcel:[450,260],island:[700,400],survey:[320,200]};
+    const [rxp,rcr]=mRewards[state.mission]||[450,260];
+    if(!state.missionDone&&Math.hypot(state.pos.x-1800,state.pos.z)<320){
+     state.missionDone=true;
+     showMission('تم التسليم بنجاح · +'+rxp+' XP · +'+rcr+' CR · يمكنك الإقلاع مجدداً');
+     awardProgress(rxp,rcr);
+    }else if(!state.missionDone){
+     state.landed=false;
+     showMission('هبطت بسلام خارج منطقة التسليم — أقلع وتوجه نحو المنارة');
+    }
+   }else{
+    showMission('هبوط سليم وناجح! استمر بالقيادة أو اضغط THROTTLE للإقلاع مجدداً');
+    if(state.mode==='race'&&!state.raceRewarded){state.raceRewarded=true;awardProgress(300,180);}
+   }
+  }
+ }
+}
+
+// Fuel burn
+const lps=e.burn*2.2*(.15+.85*effThrottle);
+state.fuel=Math.max(0,state.fuel-lps*dt/build.tank*100);
+if(state.fuel<=0&&!state.emptyFuel){state.emptyFuel=true;state.throttle=0;showMission('نفد الوقود! انزل الأنف واهبط بأقرب مكان');sfx(130,.5,'square',.08);}
+
+state.heading=(state.heading+Math.PI*2)%(Math.PI*2);
+const yaw=state.heading,fx=Math.sin(yaw),fz=-Math.cos(yaw);
+state.pos.x+=fx*v*dt;
+state.pos.z+=fz*v*dt;
+state.pos.y=state.alt;
+
+if(state.mode==='race'&&botAircraft){
+ const pace=state.bot==='rookie'?.72:state.bot==='elite'?1.12:.92;
+ const bt=state.flightTime*pace*.17;
+ botAircraft.position.set(Math.sin(bt)*760,420+Math.sin(bt*2)*65,-Math.cos(bt)*760-450);
+ botAircraft.rotation.set(-.05*Math.cos(bt*2),-bt,Math.cos(bt)*.12);
+ const botLaps=Math.floor(bt/(Math.PI*2));
+ const curAngle=Math.atan2(state.pos.x,-(state.pos.z+450));
+ if(state.lastRaceAngle!==undefined){
+  let diff=curAngle-state.lastRaceAngle;
+  if(diff<-Math.PI)diff+=Math.PI*2;
+  if(diff>Math.PI)diff-=Math.PI*2;
+  state.raceAngleSum=(state.raceAngleSum||0)+diff;
+  state.playerLaps=Math.max(0,Math.floor(Math.abs(state.raceAngleSum)/(Math.PI*2)));
+ }
+ state.lastRaceAngle=curAngle;
+ if(!state.raceFinished&&(state.playerLaps>=state.laps||botLaps>=state.laps)){
+  state.raceFinished=true;
+  const won=state.playerLaps>=state.laps&&state.playerLaps>botLaps;
+  if(won){showMission('فزت بالسباق! · +500 XP · +300 CR');awardProgress(500,300);}
+  else{showMission('انتهى السباق · تفوّق المنافس الآلي');awardProgress(100,50);}
+  setTimeout(()=>{if($('flight').classList.contains('active')&&state.mode==='race')show('main');},3200);
+ }
+}
+
+const vp=state.airborne?state.pitch:(v>=stallMs?Math.max(0,state.pitch):0);
+const targetGear=state.gear?1:0;
+if(Math.abs((state.gearAnim??1)-targetGear)>0.001){
+ const step=dt*1.25;if(targetGear>state.gearAnim)state.gearAnim=Math.min(1,state.gearAnim+step);else state.gearAnim=Math.max(0,state.gearAnim-step);
+ if(Math.abs(state.gearAnim-targetGear)<0.01)state.gearAnim=targetGear;
+ applyGearAnimation();
+}else{applyGearAnimation();}
+
+if(aircraft.userData.gearPivots&&!state.airborne&&v>0.1){
+ aircraft.userData.gearPivots.forEach(gp=>{if(gp.wheel)gp.wheel.rotation.x-=v*dt*1.8;});
+}
+if(aircraft.userData.ailerons){
+ aircraft.userData.ailerons[0].rotation.x=state.roll*.35;
+ aircraft.userData.ailerons[1].rotation.x=-state.roll*.35;
+}
+if(aircraft.userData.engineGlows){
+ const gs=0.5+effThrottle*0.8;
+ aircraft.userData.engineGlows.forEach(eg=>{eg.visible=hasFuel&&effThrottle>0.05;eg.scale.set(1,1,gs);});
+}
+
+aircraft.position.set(state.pos.x,state.alt,state.pos.z);
+aircraft.rotation.set(vp,-yaw,-state.roll);
+if(aircraft.userData.flap)aircraft.userData.flap.rotation.x=-vp*.4;
+
+if(state.airborne&&hitsSomething(aircraft.position)){explode('اصطدمت الطائرة بعائق في المسار.');return;}
+
+const cm=state.cameraMode||0;
+if(cm===1){camera.position.set(state.pos.x+fx*3.2,state.alt+2.4,state.pos.z+fz*3.2);camera.rotation.set(vp,-yaw,-state.roll,'YXZ');}
+else{const d=cm===2?82:42,h=cm===2?26:12,k=1-Math.exp(-dt*5);camera.position.lerp(new THREE.Vector3(state.pos.x-fx*d,state.alt+h,state.pos.z-fz*d),k);camera.position.y=Math.max(camera.position.y,2);camera.lookAt(state.pos.x+fx*30,state.alt+2+vp*12,state.pos.z+fz*30);}
+
+let nav=$('navinfo');if(!nav){nav=document.createElement('div');nav.id='navinfo';nav.className='readout center';nav.style.cssText='position:absolute;top:112px;left:50%;transform:translateX(-50%);display:none;direction:ltr';$('flight').appendChild(nav);}
+if(state.mode==='mission'&&!state.missionDone){const dx=1800-state.pos.x,dz=0-state.pos.z,rel=Math.atan2(dx,-dz)-yaw;nav.style.display='block';nav.innerHTML='<small>DELIVERY</small><b><span style="display:inline-block;transform:rotate('+rel+'rad)">▲</span> '+(Math.hypot(dx,dz)/1000).toFixed(1)+' KM</b>';}else if(state.mode==='race'){nav.style.display='block';nav.innerHTML='<small>LAP PROGRESS</small><b>'+Math.min(state.laps,(state.playerLaps||0)+1)+' / '+state.laps+'</b>';}else nav.style.display='none';
+
+$('speed').textContent=String(Math.round(state.speed)).padStart(3,'0');
+// HUD updated cleanly without removed alt/heading nodes
+$('fuel').textContent=Math.round(state.fuel)+'%';
+if($('fuelBarFill'))$('fuelBarFill').style.width=Math.max(0,Math.min(100,state.fuel))+'%';
+if($('speedArc')&&$('speedNeedle')){
+ const ratio=Math.max(0,Math.min(1,state.speed/480));
+ $('speedArc').style.strokeDashoffset=(138*(1-ratio)).toFixed(1);
+ const angle=-110+ratio*220;
+ $('speedNeedle').style.transform='rotate('+angle.toFixed(1)+'deg)';
+}
+
+drawWorldRadar();
+updateEngineSound();
+}
+
+// Room flow: local preview only until a real server URL is configured.
+let demoRoom=null;function roomId(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+$('createRoom').onclick=()=>{demoRoom={id:roomId(),laps:+$('roomLaps').value,time:+$('roomTime').value,bots:+$('roomBots').value,password:$('roomPassword').value};$('roomCode').textContent=demoRoom.id;$('roomInfo').textContent=`${demoRoom.laps} لفات · ${demoRoom.time} دقائق · ${demoRoom.bots} بوتات · غرفة تجريبية على هذا الجهاز`; $('createdRoom').style.display='block';$('roomMsg').textContent='الغرفة محلية وليست منشورة على الإنترنت.';};
+$('searchRoom').onclick=()=>{const id=$('joinRoomId').value.trim().toUpperCase();$('joinDetails').style.display=demoRoom&&id===demoRoom.id?'block':'none';$('roomMsg').textContent=demoRoom&&id===demoRoom.id?'تم العثور على الغرفة.':'لم يتم العثور على غرفة بهذا الرمز على هذا الجهاز.';};
+$('joinRoom').onclick=()=>{if(!demoRoom)return;if($('joinPassword').value!==demoRoom.password){$('roomMsg').textContent='كلمة المرور غير صحيحة.';return;}$('roomMsg').textContent='تم الانضمام للغرفة التجريبية. هذه ليست جلسة متعددة اللاعبين عبر الإنترنت.';};
+$('roomStart').onclick=()=>{if(!demoRoom)return;state.laps=demoRoom.laps;state.bot=demoRoom.bots>=4?'elite':demoRoom.bots===0?'rookie':'ace';launch('race');};
+// Shop purchases are saved locally and change the live aircraft setup.
+const prices={turboprop:650,jet:1100,racer:900,cargo:800,tank:350,highlift:420};
+document.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=()=>{const item=btn.dataset.buy,price=prices[item];if(state.credits<price){toast('رصيدك غير كافٍ لهذه الترقية.');return;}state.credits-=price;if(item==='turboprop'||item==='jet')build.engine=item;if(item==='racer'||item==='cargo')build.body=item;if(item==='tank')build.tank=180;if(item==='highlift')build.wing='highlift';$('engineParts').querySelectorAll('[data-engine]').forEach(x=>x.classList.toggle('active',x.dataset.engine===build.engine));$('bodyParts').querySelectorAll('[data-body]').forEach(x=>x.classList.toggle('active',x.dataset.body===build.body));$('wingParts').querySelectorAll('[data-wing]').forEach(x=>x.classList.toggle('active',x.dataset.wing===build.wing));$('tank').value=build.tank;updateBuildStats();refreshAircraft();awardProgress(0,0);toast('تم الشراء والتركيب بنجاح.');});
+// Forgot password cannot send email without a configured auth backend; never fake a verification email.
+$('forgotPassword').onclick=()=>{authMode='reset';$('authTitle').textContent='استعادة كلمة المرور';$('authDesc').textContent='اكتب بريدك المسجل على هذا الجهاز وكلمة مرور جديدة.';$('password').placeholder='كلمة المرور الجديدة (6 أحرف على الأقل)';$('authSubmit').textContent='تعيين كلمة المرور';$('authMsg').textContent='الاستعادة عبر رابط بريد تحتاج خادم (Firebase) — حالياً تعمل محلياً على هذا الجهاز.';};
+$('crashRestart').onclick=()=>launch(state.mode);$('crashExit').onclick=()=>{state.crashed=false;show('main');};
+$('exitFlight').onclick=()=>{show('main');};
+// Settings: audio toggles and draggable touch layout.
+$('soundToggle').onclick=()=>{sfxOn=!sfxOn;state.sound=sfxOn;$('soundToggle').textContent='المؤثرات: '+(sfxOn?'تشغيل':'إيقاف');$('soundToggle').classList.toggle('active',sfxOn);};
+$('musicToggle').onclick=()=>{musicOn=!musicOn;$('musicToggle').textContent='الموسيقى: '+(musicOn?'تشغيل':'إيقاف');$('musicToggle').classList.toggle('active',musicOn);if(musicOn){audioStart();startMusic();}else if(musicTimer){clearInterval(musicTimer);musicTimer=null;}};
+let layoutEditing=false;
+function applyControlLayout(){document.querySelectorAll('#touchControls .control').forEach(b=>{let v=null;try{v=JSON.parse(localStorage.getItem('skyloop-ctl2-'+b.dataset.control)||'null')}catch(e){}if(v){b.style.position='fixed';b.style.left=(v.x*100)+'vw';b.style.top=(v.y*100)+'vh';b.style.right='auto';b.style.bottom='auto';b.style.transform='none';}});}
+const doneBtn=document.createElement('button');doneBtn.className='btn primary';doneBtn.textContent='تم — حفظ الترتيب';doneBtn.style.cssText='position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);display:none;pointer-events:auto;z-index:5';$('flight').appendChild(doneBtn);
+
+doneBtn.onclick=()=>{layoutEditing=false;state.mode='menu';$('touchControls').classList.remove('edit-controls');doneBtn.style.display='none';show('settings');toast('تم حفظ ترتيب الأزرار');};
+document.querySelectorAll('#touchControls .control').forEach(b=>{let drag=null;b.addEventListener('pointerdown',e=>{if(!layoutEditing)return;e.preventDefault();const r=b.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};b.setPointerCapture(e.pointerId);});b.addEventListener('pointermove',e=>{if(!layoutEditing||!drag)return;const x=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,e.clientX-drag.x)),y=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,e.clientY-drag.y));b.style.position='fixed';b.style.right='auto';b.style.bottom='auto';b.style.transform='none';b.style.left=x+'px';b.style.top=y+'px';});b.addEventListener('pointerup',()=>{if(layoutEditing&&drag){const r=b.getBoundingClientRect();localStorage.setItem('skyloop-ctl2-'+b.dataset.control,JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}));}drag=null;});});
+
+// Procedural hangar preview uses a separate renderer, while the main renderer keeps running.
+let hangarAutoSpin=true;
+function syncHangarPreviewSize(){
+ const c=$('hangarPreview');
+ if(!c||!previewRenderer||!previewCamera)return;
+ const box=c.parentElement;
+ const w=Math.max(260,(box?box.clientWidth:c.clientWidth)||440);
+ const h=Math.max(220,(box?box.clientHeight:c.clientHeight)||245);
+ previewRenderer.setSize(w,h,false);
+ previewCamera.aspect=w/h;
+ previewCamera.updateProjectionMatrix();
+}
+function initHangarPreview(){
+ const c=$('hangarPreview');
+ if(!c)return;
+ try{
+  previewRenderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+  previewRenderer.outputEncoding=THREE.sRGBEncoding;
+  previewRenderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  previewScene=new THREE.Scene();
+  previewCamera=new THREE.PerspectiveCamera(40,1.8,.1,200);
+  previewCamera.position.set(11,7.5,14.5);
+  previewCamera.lookAt(0,0,0);
+  syncHangarPreviewSize();
+  previewScene.add(new THREE.HemisphereLight(0xe6f6ff,0x243b4a,2.4));
+  const l=new THREE.DirectionalLight(0xffe4b8,2.6);
+  l.position.set(7,12,9);
+  previewScene.add(l);
+  const backLight=new THREE.DirectionalLight(0x70d9e8,1.1);
+  backLight.position.set(-8,5,-7);
+  previewScene.add(backLight);
+  const grid=new THREE.GridHelper(20,20,0x5a91a6,0x223d4c);
+  grid.position.y=-2.6;
+  previewScene.add(grid);
+  const model=createAircraft();
+  model.scale.setScalar(.36);
+  model.position.set(0,0,0);
+  model.rotation.set(0,-0.45,0);
+  previewScene.add(model);
+  c._model=model;
+  function draw(){
+   if(!previewRenderer)return;
+   if($('hangar')?.classList.contains('active')){
+    syncHangarPreviewSize();
+    const curModel=c._model;
+    if(hangarAutoSpin&&curModel)curModel.rotation.y+=.006;
+    previewRenderer.render(previewScene,previewCamera);
+   }
+   requestAnimationFrame(draw);
+  }
+  draw();
+ }catch(e){console.warn('Hangar preview unavailable',e);}
+}
+function refreshHangarPreview(){
+ if(!previewScene||!$('hangarPreview'))return;
+ syncHangarPreviewSize();
+ const old=$('hangarPreview')._model;
+ if(old){
+  previewScene.remove(old);
+  old.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+ }
+ const model=createAircraft();
+ model.scale.setScalar(.36);
+ model.position.set(0,0,0);
+ model.rotation.set(0,-0.45,0);
+ previewScene.add(model);
+ $('hangarPreview')._model=model;
+ previewRenderer?.render(previewScene,previewCamera);
+}
+document.querySelector('[data-view="hangar"]')?.addEventListener('click',()=>setTimeout(refreshHangarPreview,60));
+if($('previewRotateBtn'))$('previewRotateBtn').onclick=()=>{hangarAutoSpin=!hangarAutoSpin;toast(hangarAutoSpin?'تم تشغيل الدوران التلقائي':'تم إيقاف الدوران التلقائي');};
+if($('previewResetCamBtn'))$('previewResetCamBtn').onclick=()=>{if(previewCamera){previewCamera.position.set(9.5,6.5,12.5);previewCamera.lookAt(0,0,0);}if($('hangarPreview')?._model)$('hangarPreview')._model.rotation.set(0,0,0);};
+if($('hangarTestFly'))$('hangarTestFly').onclick=()=>launch('world');
+if($('resetHangarTheme'))$('resetHangarTheme').onclick=()=>{
+ Object.assign(build,{body:'trainer',wing:'standard',engine:'piston',span:12,tank:120,color:'#d5e1e7'});
+ localStorage.removeItem('skyloop-saved-theme');
+ document.querySelectorAll('[data-body]').forEach(x=>x.classList.toggle('active',x.dataset.body===build.body));
+ document.querySelectorAll('[data-wing]').forEach(x=>x.classList.toggle('active',x.dataset.wing===build.wing));
+ document.querySelectorAll('[data-engine]').forEach(x=>x.classList.toggle('active',x.dataset.engine===build.engine));
+ if($('wingSpan'))$('wingSpan').value=build.span;
+ if($('tank'))$('tank').value=build.tank;
+ if($('airColor'))$('airColor').value=build.color;
+ updateBuildStats();refreshAircraft();updateStats();
+ toast('تمت استعادة الثيم الافتراضي');
+};
+document.querySelectorAll('#hangarPresets [data-preset]').forEach(btn=>{
+ btn.onclick=()=>{
+  const p=btn.dataset.preset;
+  const presets={
+   falcon:{body:'trainer',wing:'standard',engine:'turboprop',span:13,tank:140,color:'#e8b86b'},
+   interceptor:{body:'racer',wing:'swept',engine:'jet',span:10,tank:150,color:'#ff6b5b'},
+   arctic:{body:'cargo',wing:'highlift',engine:'turboprop',span:15,tank:180,color:'#70d9e8'},
+   emerald:{body:'trainer',wing:'highlift',engine:'piston',span:14,tank:130,color:'#4ec98b'}
+  };
+  const cfg=presets[p];
+  if(!cfg)return;
+  Object.assign(build,cfg);
+  document.querySelectorAll('#hangarPresets [data-preset]').forEach(x=>x.classList.toggle('active',x===btn));
+  document.querySelectorAll('[data-body]').forEach(x=>x.classList.toggle('active',x.dataset.body===build.body));
+  document.querySelectorAll('[data-wing]').forEach(x=>x.classList.toggle('active',x.dataset.wing===build.wing));
+  document.querySelectorAll('[data-engine]').forEach(x=>x.classList.toggle('active',x.dataset.engine===build.engine));
+  if($('wingSpan'))$('wingSpan').value=build.span;
+  if($('tank'))$('tank').value=build.tank;
+  if($('airColor'))$('airColor').value=build.color;
+  updateBuildStats();refreshAircraft();updateStats();
+  toast('تم تطبيق ثيم: '+btn.textContent.trim());
+ };
+});
+const oldRefreshAircraft=refreshAircraft;refreshAircraft=function(){oldRefreshAircraft();refreshHangarPreview();};
+const oldRender=render;render=function(){oldRender();};
+window.addEventListener('resize',()=>{if(previewRenderer&&$('hangarPreview')){const c=$('hangarPreview');previewRenderer.setSize(c.clientWidth,c.clientHeight);previewCamera.aspect=c.clientWidth/Math.max(1,c.clientHeight);previewCamera.updateProjectionMatrix();}});
+const oldLaunch=launch;launch=function(mode){
+ audioStart();clearExplosion();aircraft.visible=true;state.crashed=false;state.cameraMode=0;
+ flightInputs={rollL:0,rollR:0,pitchU:0,pitchD:0,throttle:0,brake:0};
+ oldLaunch(mode);
+ state.mode=mode||'world';
+ layoutEditing=false;
+ $('touchControls').classList.remove('edit-controls');
+ if(typeof doneBtn!=='undefined')doneBtn.style.display='none';
+ const race=state.mode==='race';
+ const sp=(state.mode==='world'&&airportCoords[selectedAirport])?airportCoords[selectedAirport]:{x:0,y:4.5,z:560,h:0};
+ state.vy=0;state.airborne=race;state.hasFlown=race;
+ state.alt=race?480:sp.y;
+ state.speed=race?160:12;
+ state.pos.set(race?0:sp.x,state.alt,race?310:sp.z);
+ state.heading=race?Math.PI/2:sp.h;
+ state.pitch=0;state.roll=0;state.fuel=100;state.emptyFuel=false;state.landed=false;
+ state.missionDone=false;state.raceFinished=false;state.playerLaps=0;state.raceAngleSum=0;state.lastRaceAngle=undefined;
+ state.throttle=race?.78:.55;
+ aircraft.position.copy(state.pos);
+ aircraft.rotation.set(0,-state.heading,0);
+ const fx=Math.sin(state.heading),fz=-Math.cos(state.heading);
+ camera.position.set(state.pos.x-fx*30,state.alt+10,state.pos.z-fz*30);
+ if(!race)showMission('اضغط THROTTLE للتسارع، وبعد ما تصير السرعة كافية اسحب ▲');
+};
+
+// Rolling and re-takeoff handled directly in updatePhysics.
+// Rotating contract board: new contract set every five minutes.
+const missionSets=[['شحنة أدوية','إمدادات الوقود','مسح السواحل'],['إنقاذ طائرة','بريد عاجل','رحلة استطلاع'],['قطع غيار','إمدادات الجزيرة','تصوير جوي']];let missionSetIndex=0;setInterval(()=>{missionSetIndex=(missionSetIndex+1)%missionSets.length;document.querySelectorAll('[data-mission]').forEach((b,i)=>{const h=b.querySelector('h3');if(h)h.textContent=missionSets[missionSetIndex][i];const p=b.querySelector('p');if(p)p.textContent='عقد جديد متاح لفترة محدودة. أكمل الرحلة والهبوط بأمان للحصول على المكافأة.';const tag=b.querySelector('.tag');if(tag)tag.textContent='ROTATING CONTRACT / '+String(missionSetIndex*3+i+1).padStart(3,'0');});},300000);
+// Keep the hangar model synchronized with every selection and slider change.
+document.querySelectorAll('#hangar [data-body],#hangar [data-wing],#hangar [data-engine],#wingSpan,#tank,#airColor').forEach(el=>{el.addEventListener('click',()=>setTimeout(refreshHangarPreview,0));el.addEventListener('input',()=>refreshHangarPreview());});
+
+
+let noiseBuf=null,windGain=null,engineOsc2=null,masterG=null,engFilter=null;
+function mkNoise(){const n=audioCtx.sampleRate*2,b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b;}
+audioStart=function(){if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();masterG=audioCtx.createGain();masterG.gain.value=.9;masterG.connect(audioCtx.destination);engFilter=audioCtx.createBiquadFilter();engFilter.type='lowpass';engFilter.frequency.value=700;engineGain=audioCtx.createGain();engineGain.gain.value=.0001;engineOsc=audioCtx.createOscillator();engineOsc.type='sawtooth';engineOsc2=audioCtx.createOscillator();engineOsc2.type='square';engineOsc.connect(engFilter);engineOsc2.connect(engFilter);engFilter.connect(engineGain);engineGain.connect(masterG);engineOsc.start();engineOsc2.start();noiseBuf=mkNoise();const ns=audioCtx.createBufferSource();ns.buffer=noiseBuf;ns.loop=true;const nf=audioCtx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=900;windGain=audioCtx.createGain();windGain.gain.value=.0001;ns.connect(nf);nf.connect(windGain);windGain.connect(masterG);ns.start();startMusic();}catch(e){}};
+updateEngineSound=function(){if(!audioCtx||!engineOsc)return;const t=audioCtx.currentTime,fl=$('flight').classList.contains('active')&&!$('crash').classList.contains('active')&&!$('pause').classList.contains('active')&&state.mode!=='edit',on=fl&&sfxOn&&!state.crashed&&state.fuel>0;const base=build.engine==='jet'?90:build.engine==='turboprop'?60:40,f=base+state.throttle*base*2.4+state.speed*.12;engineOsc.frequency.setTargetAtTime(f,t,.1);engineOsc2.frequency.setTargetAtTime(f*1.5,t,.1);engFilter.frequency.setTargetAtTime(350+state.throttle*1500,t,.1);engineGain.gain.setTargetAtTime(on?.03+state.throttle*.05:.0001,t,.12);windGain.gain.setTargetAtTime(fl&&sfxOn?Math.min(.12,state.speed/4000):.0001,t,.2);};
+startMusic=function(){if(!audioCtx||!musicOn||musicTimer)return;const ch=[[220,277.2,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];let n=0;const play=()=>{if(!audioCtx||!musicOn)return;const t=audioCtx.currentTime,c=ch[n++%4];c.forEach((fr,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=i?'triangle':'sine';o.frequency.value=fr;g.gain.setValueAtTime(.0001,t+i*.25);g.gain.linearRampToValueAtTime(.03,t+i*.25+.4);g.gain.exponentialRampToValueAtTime(.0001,t+3.6);o.connect(g);g.connect(masterG);o.start(t+i*.25);o.stop(t+3.7);});};play();musicTimer=setInterval(play,3800);};
+$('gear').addEventListener('click',()=>sfx(300,.15,'square',.05));
+const rp=$('roomPanel'),jp=$('joinPanel');function onlinePick(m){rp.style.display=m==='create'?'grid':'none';jp.style.display=m==='join'?'block':'none';}
+onlinePick(null);$('pickCreate').onclick=()=>onlinePick('create');$('pickJoin').onclick=()=>onlinePick('join');document.querySelector('[data-view="online"]').addEventListener('click',()=>onlinePick(null));
+
+// Fix the original render camera's idle framing and initialize colliders/preview after world setup.
+const originalInit3D=init3D;init3D=function(){originalInit3D();buildColliders();initHangarPreview();applyControlLayout();};
+
+
+let radarExpanded=false;
+const radarZoomBtn=$('radarZoom');
+if(radarZoomBtn){
+ radarZoomBtn.onclick=(e)=>{
+  e.stopPropagation();
+  radarExpanded=!radarExpanded;
+  $('radarMap').classList.toggle('expanded',radarExpanded);
+  const rc=$('radarCanvas');
+  if(rc){
+   rc.width=radarExpanded?540:372;
+   rc.height=radarExpanded?392:268;
+  }
+ };
+}
+
+function drawWorldRadar(){
+ const rc=$('radarCanvas');
+ if(!rc)return;
+ const ctx=rc.getContext('2d');
+ const w=rc.width, h=rc.height;
+ ctx.clearRect(0,0,w,h);
+
+ // Scale map so roughly [-2800..+2800] fits cleanly around player or world
+ const spanWorld=5400;
+ const scale=Math.min(w,h)/spanWorld;
+ const cx=w*0.5, cy=h*0.5;
+
+ // Land & Ocean on radar
+ ctx.fillStyle='#1f5c3a';
+ ctx.fillRect(0,0,w,h);
+
+ // Sea on right side (x > 1420)
+ const seaX=cx + 1420*scale;
+ if(seaX < w){
+  ctx.fillStyle='#0d5e8c';
+  ctx.fillRect(Math.max(0,seaX),0,w-Math.max(0,seaX),h);
+ }
+
+ // River line
+ ctx.strokeStyle='#29a3d6';
+ ctx.lineWidth=Math.max(2,140*scale);
+ ctx.beginPath();
+ for(let z=-2600;z<=2600;z+=200){
+  const rx=-320 + Math.sin(z*0.0022)*680 + (z+1200)*0.34;
+  const px=cx + rx*scale;
+  const py=cy + z*scale;
+  if(z===-2600)ctx.moveTo(px,py); else ctx.lineTo(px,py);
+ }
+ ctx.stroke();
+
+ // Runway marker
+ ctx.fillStyle='#e8b86b';
+ ctx.fillRect(cx - 8*scale, cy + (-120-750)*scale, 16*scale, 1500*scale);
+
+ // Delivery beacon marker
+ ctx.fillStyle='#ffb85c';
+ ctx.beginPath();
+ ctx.arc(cx + 1800*scale, cy + 0*scale, 5, 0, Math.PI*2);
+ ctx.fill();
+
+ // All 7 Wonders markers
+ worldLandmarks.forEach(lm=>{
+  const lx=cx + lm.x*scale;
+  const ly=cy + lm.z*scale;
+  ctx.fillStyle=lm.color;
+  ctx.beginPath();
+  ctx.arc(lx,ly,lm.kind==='wonder'?5.2:4,0,Math.PI*2);
+  ctx.fill();
+  if(radarExpanded){
+   ctx.fillStyle='#ffffff';
+   ctx.font='bold 13px Tajawal, sans-serif';
+   ctx.fillText(lm.name, lx+7, ly+4);
+  }
+ });
+
+ // Player position & heading cone
+ const px=cx + state.pos.x*scale;
+ const py=cy + state.pos.z*scale;
+ ctx.save();
+ ctx.translate(px,py);
+ ctx.rotate(state.heading);
+ ctx.fillStyle='#70d9e8';
+ ctx.beginPath();
+ ctx.moveTo(0,-8);
+ ctx.lineTo(6,7);
+ ctx.lineTo(0,4);
+ ctx.lineTo(-6,7);
+ ctx.closePath();
+ ctx.fill();
+ ctx.restore();
+}
+
+
+// Interactive Cockpit Readout Controls (Speed, Altitude, Heading, Fuel) & Help Guide
+(function initCockpitInteractiveControls(){
+ const speedBox=$('speed')?.closest('.readout');
+ const altBox=$('alt')?.closest('.readout');
+ const headBox=$('heading')?.closest('.readout');
+ const fuelBox=$('fuel')?.closest('.readout');
+
+ if(speedBox){
+  speedBox.title='اضغط لزيادة السرعة (+35 km/h) — كليك يمين لخفضها (-35 km/h)';
+  speedBox.onclick=()=>{
+   state.speed=THREE.MathUtils.clamp(state.speed+35,0,520);
+   if(state.speed>85 && state.alt<=5)state.airborne=true;
+   showMission('تم تعديل السرعة إلى '+Math.round(state.speed)+' KM/H');
+  };
+  speedBox.oncontextmenu=e=>{
+   e.preventDefault();
+   state.speed=THREE.MathUtils.clamp(state.speed-35,0,520);
+   showMission('تم خفض السرعة إلى '+Math.round(state.speed)+' KM/H');
+  };
+ }
+
+ if(altBox){
+  altBox.title='اضغط لرفع الارتفاع (+80 m) — كليك يمين لخفضه (-80 m)';
+  altBox.onclick=()=>{
+   state.alt=THREE.MathUtils.clamp(state.alt+80,4.5,2400);
+   state.pos.y=state.alt;
+   state.airborne=true;
+   state.hasFlown=true;
+   state.vy=0;
+   showMission('تم ضبط الارتفاع على '+Math.round(state.alt)+' M');
+  };
+  altBox.oncontextmenu=e=>{
+   e.preventDefault();
+   state.alt=THREE.MathUtils.clamp(state.alt-80,4.5,2400);
+   state.pos.y=state.alt;
+   state.vy=0;
+   showMission('تم ضبط الارتفاع على '+Math.round(state.alt)+' M');
+  };
+ }
+
+ if(headBox){
+  headBox.title='اضغط لتغيير درجة الانحراف/الاتجاه (+30°) — كليك يمين (-30°)';
+  headBox.onclick=()=>{
+   state.heading=(state.heading+THREE.MathUtils.degToRad(30))%(Math.PI*2);
+   const deg=Math.round(state.heading*180/Math.PI);
+   showMission('درجة الاتجاه الآن: '+deg+'°');
+  };
+  headBox.oncontextmenu=e=>{
+   e.preventDefault();
+   state.heading=(state.heading-THREE.MathUtils.degToRad(30)+Math.PI*2)%(Math.PI*2);
+   const deg=Math.round(state.heading*180/Math.PI);
+   showMission('درجة الاتجاه الآن: '+deg+'°');
+  };
+ }
+
+ if(fuelBox){
+  fuelBox.title='اضغط لتعبئة الوقود إلى 100%';
+  fuelBox.onclick=()=>{
+   state.fuel=100;
+   state.emptyFuel=false;
+   if(state.throttle<0.35)state.throttle=0.45;
+   showMission('تمت تعبئة الوقود بالكامل 100%');
+  };
+ }
+
+
+ if($('closeGuideBtn') && $('cockpitGuideModal')){
+  $('closeGuideBtn').onclick=()=>$('cockpitGuideModal').classList.remove('open');
+ }
+ if($('cockpitGuideModal')){
+  $('cockpitGuideModal').onclick=e=>{
+   if(e.target===$('cockpitGuideModal'))$('cockpitGuideModal').classList.remove('open');
+  };
+ }
+})();
+
+
+(function initMoveControlsButton(){
+ function startMoveControls(){
+  if(!$('flight').classList.contains('active')){
+   launch(state.mode==='edit'?'world':(state.mode||'world'));
+  }
+  layoutEditing=true;
+  state.mode='edit';
+  $('touchControls').style.display='flex';
+  $('touchControls').classList.add('edit-controls');
+  if(typeof doneBtn!=='undefined')doneBtn.style.display='block';
+  showMission('اسحب أي كبسة للمكان الذي تريده ثم اضغط "تم — حفظ الترتيب"');
+ }
+
+ if($('settingsMoveControlsBtn'))$('settingsMoveControlsBtn').onclick=startMoveControls;
+ if($('resetControlsPosBtn'))$('resetControlsPosBtn').onclick=()=>{
+  document.querySelectorAll('#touchControls .control').forEach(b=>{
+   localStorage.removeItem('skyloop-ctl2-'+b.dataset.control);
+   b.style.position='';
+   b.style.left='';
+   b.style.top='';
+   b.style.right='';
+   b.style.bottom='';
+   b.style.transform='';
+  });
+  showMission('تمت إعادة مكان الكبسات للوضع الافتراضي');
+ };
+})();
+
+
+(function initMovableHud(){
+ function applyHudLayout(){
+  document.querySelectorAll('.movable-hud').forEach(el=>{
+   const key=el.dataset.hud;
+   if(!key)return;
+   let v=null;
+   try{v=JSON.parse(localStorage.getItem('skyloop-hud-'+key)||'null');}catch(e){}
+   if(v){
+    el.style.position='fixed';
+    el.style.left=(v.x*100)+'vw';
+    el.style.top=(v.y*100)+'vh';
+    el.style.right='auto';
+    el.style.bottom='auto';
+    el.style.transform='none';
+   }
+  });
+ }
+ const origApply=applyControlLayout;
+ applyControlLayout=function(){origApply();applyHudLayout();};
+
+ document.querySelectorAll('.movable-hud').forEach(el=>{
+  let drag=null;
+  el.addEventListener('pointerdown',e=>{
+   if(!layoutEditing)return;
+   e.preventDefault();
+   e.stopPropagation();
+   const r=el.getBoundingClientRect();
+   drag={x:e.clientX-r.left,y:e.clientY-r.top};
+   el.setPointerCapture?.(e.pointerId);
+  });
+  el.addEventListener('pointermove',e=>{
+   if(!layoutEditing||!drag)return;
+   const x=Math.max(4,Math.min(innerWidth-el.offsetWidth-4,e.clientX-drag.x));
+   const y=Math.max(4,Math.min(innerHeight-el.offsetHeight-4,e.clientY-drag.y));
+   el.style.position='fixed';
+   el.style.right='auto';
+   el.style.bottom='auto';
+   el.style.transform='none';
+   el.style.left=x+'px';
+   el.style.top=y+'px';
+  });
+  el.addEventListener('pointerup',()=>{
+   if(layoutEditing&&drag){
+    const r=el.getBoundingClientRect();
+    if(el.dataset.hud)localStorage.setItem('skyloop-hud-'+el.dataset.hud,JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}));
+   }
+   drag=null;
+  });
+ });
+
+ const resetBtn=$('resetControlsPosBtn');
+ if(resetBtn){
+  const prevReset=resetBtn.onclick;
+  resetBtn.onclick=()=>{
+   prevReset?.();
+   document.querySelectorAll('.movable-hud').forEach(el=>{
+    if(el.dataset.hud)localStorage.removeItem('skyloop-hud-'+el.dataset.hud);
+    el.style.position='';
+    el.style.left='';
+    el.style.top='';
+    el.style.right='';
+    el.style.bottom='';
+    el.style.transform='';
+   });
+  };
+ }
+})();
+
+try{init3D();}catch(err){console.error('init3D fallback:',err);try{if(!clock)clock=new THREE.Clock();}catch(_){}}
+try{updateBuildStats();}catch(err){console.error(err);}
+try{updateStats();}catch(err){console.error(err);}
+try{startBoot();}catch(err){console.error(err);show('main');}
+})();
+</script></body></html>
